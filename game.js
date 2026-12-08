@@ -1719,3 +1719,118 @@
 
         if (isDual) {
           this.drawConduitLine(ctx, seg.x1 + nx * 16, seg.y1 + ny * 16, seg.x2 + nx * 16, seg.y2 + ny * 16, "#00f0ff", seg.slopeDeg);
+          this.drawConduitLine(ctx, seg.x1 - nx * 16, seg.y1 - ny * 16, seg.x2 - nx * 16, seg.y2 - ny * 16, "#ffb703", seg.slopeDegB);
+        } else {
+          const col = seg.type === "bridge" ? "#38f8ff" : seg.type === "alternate" ? "#ffb703" : "#00d4ff";
+          this.drawConduitLine(ctx, seg.x1, seg.y1, seg.x2, seg.y2, col, seg.slopeDeg);
+        }
+
+        // Slope inclination badge at segment midpoint
+        const mx = (seg.x1 + seg.x2) * 0.5;
+        const my = (seg.y1 + seg.y2) * 0.5;
+        if (Math.abs(seg.slopeDeg) > 0) {
+          ctx.save();
+          ctx.font = "bold 10px Consolas, monospace";
+          ctx.textAlign = "center";
+          ctx.fillStyle = "rgba(232, 244, 255, 0.78)";
+          const label = isDual
+            ? `A:${seg.slopeDeg > 0 ? "+" : ""}${seg.slopeDeg}Â° B:${seg.slopeDegB > 0 ? "+" : ""}${seg.slopeDegB}Â°`
+            : `${seg.slopeDeg > 0 ? "â–¶ +" : "â—€ "}${seg.slopeDeg}Â°`;
+          ctx.fillText(label, mx, my - seg.width * 0.5 - 6);
+          ctx.restore();
+        }
+      }
+    }
+
+    drawConduitLine(ctx, x1, y1, x2, y2, color, slopeDeg) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.globalAlpha = 0.28;
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      // Flowing plasma pulse
+      ctx.globalAlpha = 0.85;
+      ctx.lineWidth = 2.2;
+      ctx.setLineDash([12, 18]);
+      const dir = slopeDeg >= 0 ? -1 : 1;
+      ctx.lineDashOffset = dir * this.globalTime * (36 + Math.abs(slopeDeg) * 1.4);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    drawSafeZones(ctx) {
+      for (const sz of this.level.safeZones) {
+        ctx.save();
+        ctx.fillStyle = "rgba(0, 245, 155, 0.12)";
+        ctx.strokeStyle = "rgba(0, 245, 155, 0.7)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(sz.x, sz.y, sz.radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.font = "bold 9px Consolas, monospace";
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#00f59b";
+        ctx.fillText("SAFE ZONE", sz.x, sz.y + sz.radius - 8);
+        ctx.restore();
+      }
+    }
+
+    drawRotatingRelays(ctx) {
+      for (const rr of this.rotatingRelays) {
+        ctx.save();
+        ctx.translate(rr.x, rr.y);
+
+        // Outer turntable housing
+        ctx.fillStyle = "#0c1c34";
+        ctx.strokeStyle = rr.lockedTimer > 0 ? "#00f59b" : "#ffb703";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(0, 0, rr.radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Rotating cross-arm indicator
+        ctx.rotate((rr.currentSlope * Math.PI) / 180);
+        ctx.strokeStyle = "rgba(0, 240, 255, 0.45)";
+        ctx.lineWidth = 14;
+        ctx.beginPath();
+        ctx.moveTo(-rr.radius + 14, 0);
+        ctx.lineTo(rr.radius - 14, 0);
+        ctx.stroke();
+
+        ctx.strokeStyle = "#00f0ff";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-rr.radius + 14, 0);
+        ctx.lineTo(rr.radius - 14, 0);
+        ctx.moveTo(0, -rr.radius + 22);
+        ctx.lineTo(0, rr.radius - 22);
+        ctx.stroke();
+
+        ctx.restore();
+
+        ctx.save();
+        ctx.font = "bold 10px Consolas, monospace";
+        ctx.textAlign = "center";
+        ctx.fillStyle = rr.lockedTimer > 0 ? "#00f59b" : "#ffb703";
+        ctx.fillText(
+          rr.lockedTimer > 0
+            ? `LOCKED (${rr.lockedTimer.toFixed(1)}s)`
+            : `ROTARY ${rr.currentSlope >= 0 ? "+" : ""}${Math.round(rr.currentSlope)}Â°`,
+          rr.x,
+          rr.y - rr.radius - 6
+        );
+        ctx.restore();
+      }
+    }
+
+    drawMovingPlatforms(ctx) {
+      for (const mp of this.movingPlatforms) {
+        // Guide rail
+        ctx.save();
