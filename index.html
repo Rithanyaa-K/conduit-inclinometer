@@ -123,3 +123,65 @@
               <button id="btnCloseLevelSelect" class="close-btn" type="button">âœ• BACK</button>
             </div>
             <div id="levelGrid" class="level-grid"></div>
+          </div>
+        </section>
+
+        <!-- INSTRUCTIONS OVERLAY -->
+        <section id="instructionsOverlay" class="overlay modal-overlay hidden">
+          <div class="modal-card wide-modal">
+            <div class="modal-header">
+              <div>
+                <div class="modal-kicker">OPERATOR MANUAL</div>
+                <h2>HOW TO PLAY</h2>
+              </div>
+              <button id="btnCloseInstructions" class="close-btn" type="button">âœ• BACK</button>
+            </div>
+            <div class="instructions-grid">
+              <div class="info-box">
+                <h3>1. Controls</h3>
+                <ul>
+                  <li><strong>Arrow Keys / W, S:</strong> Navigate the carrier rig along substation conduits.</li>
+                  <li><strong>A / D (or HUD Rocker):</strong> Tilt the inclinometer assembly left/right to counter track slope.</li>
+                  <li><strong>E:</strong> Activate nearby substation switches (disables surges / unlocks paths).</li>
+                  <li><strong>Space:</strong> Interact with relay mechanisms or switch active lane in Dual Conduit levels.</li>
+                  <li><strong>P / R:</strong> Pause game / Restart current level.</li>
+                  <li><strong>Mouse:</strong> Drag or click the bottom Inclinometer Trim slider/buttons, click switches, or use on-screen controls.</li>
+                </ul>
+              </div>
+              <div class="info-box">
+                <h3>2. Plumb-Bob Balance</h3>
+                <ul>
+                  <li>Steep switchbacks tilt your load. Keep the <strong>plumb-bob angle</strong> inside the green safe zone (within Â±22Â°).</li>
+                  <li>Exceeding Â±36Â° drains <strong>Stability</strong> and triggers a warning. Counter-tilt with <strong>A / D</strong> before Stability reaches 0% to recover!</li>
+                  <li>Dual Conduit levels (6, 9, 10) feature <strong>two parallel lanes</strong> â€” press <strong>Space / Q / 1 / 2</strong> or click a gauge to balance each load.</li>
+                </ul>
+              </div>
+              <div class="info-box">
+                <h3>3. Voltage Surges</h3>
+                <ul>
+                  <li>Conduit surge zones flash <strong class="accent-amber">AMBER WARNING</strong> before arcing <strong class="accent-red">CRIMSON VOLTAGE</strong>.</li>
+                  <li>Wait in Safe Bays or cross during nominal windows. Some surges can be suppressed using <strong>E</strong> switches.</li>
+                </ul>
+              </div>
+              <div class="info-box">
+                <h3>4. The 3-Second Shadow</h3>
+                <ul>
+                  <li>From Level 4 onward, a violet shadow anomaly spawns at your start point and retraces your <strong>exact path 3.0 seconds behind you</strong>.</li>
+                  <li>Keep moving smoothly! Use shielded <strong class="accent-green">SAFE ZONES</strong> to pause safely and stabilize your load.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button id="btnInstructionsPlay" class="arcade-btn btn-play compact-play" type="button">â–¶ START PLAYING</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- SETTINGS OVERLAY -->
+        <section id="settingsOverlay" class="overlay modal-overlay hidden">
+          <div class="modal-card">
+            <div class="modal-header">
+              <div>
+                <div class="modal-kicker">SYSTEM CONFIG</div>
+                <h2>SETTINGS</h2>
+              </div>
