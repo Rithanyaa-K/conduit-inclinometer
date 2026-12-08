@@ -81,3 +81,45 @@
       hint: "Steep slopes (Â±28Â°) push the plumb-bob faster. Press [SPACE] at the Relay node to level the final span.",
       mechanics: ["Steep Switchbacks", "Relay Stabilizer"],
       dualConduit: false,
+      shadowEnabled: false,
+      shadowDelay: 3.0,
+      timeLimit: 115,
+      parTime: 50,
+      baseSpeed: 208,
+      start: { x: 90, y: 470 },
+      exit: { x: 850, y: 130, label: "EXIT RELAY" },
+      segments: [
+        { x1: 90, y1: 470, x2: 430, y2: 470, width: 60, slopeDeg: 22, type: "switchback" },
+        { x1: 430, y1: 470, x2: 185, y2: 345, width: 58, slopeDeg: -26, type: "switchback" },
+        { x1: 185, y1: 345, x2: 560, y2: 255, width: 58, slopeDeg: 27, type: "switchback" },
+        { x1: 560, y1: 255, x2: 295, y2: 130, width: 58, slopeDeg: -28, type: "switchback" },
+        { x1: 295, y1: 130, x2: 850, y2: 130, width: 60, slopeDeg: 20, type: "normal" }
+      ],
+      checkpoints: [
+        { x: 185, y: 345, radius: 25, moving: false },
+        { x: 560, y: 255, radius: 25, moving: false },
+        { x: 295, y: 130, radius: 25, moving: false }
+      ],
+      surges: [],
+      safeZones: [
+        { x: 90, y: 470, radius: 40 }
+      ],
+      rotatingRelays: [],
+      movingPlatforms: [],
+      switches: [],
+      relays: [
+        { x: 590, y: 130, radius: 26, effect: "stabilize", duration: 6.0, label: "STABILIZE TRACK" }
+      ]
+    },
+    {
+      id: 4,
+      name: "The Trailing Shadow",
+      subtitle: "Outrun the shadow hazard retracing your exact path 3.0 seconds behind.",
+      hint: "Keep moving! Green Safe Zones shield you from the 3-second shadow so you can catch your balance.",
+      mechanics: ["3s Trailing Shadow", "Safe Zones"],
+      dualConduit: false,
+      shadowEnabled: true,
+      shadowDelay: 3.0,
+      timeLimit: 120,
+      parTime: 48,
+      baseSpeed: 202,
