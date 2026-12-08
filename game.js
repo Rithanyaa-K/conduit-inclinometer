@@ -571,3 +571,118 @@
 
         const card = document.createElement("button");
         card.type = "button";
+        card.className = "level-card";
+        if (!isUnlocked) card.classList.add("locked");
+        if (record) card.classList.add("completed");
+
+        const badgeClass = record ? "done" : isUnlocked ? "" : "locked";
+        const badgeText = record ? "âœ“ CLEARED" : isUnlocked ? "READY" : "ðŸ”’ LOCKED";
+        const bestText = record ? `BEST: ${record.bestScore} pts` : "NO RECORD";
+
+        card.innerHTML = `
+          <div class="level-card-top">
+            <span class="level-num">LEVEL ${String(lvl.id).padStart(2, "0")}</span>
+            <span class="level-badge ${badgeClass}">${badgeText}</span>
+          </div>
+          <div class="level-name">${lvl.name}</div>
+          <div class="level-desc">${lvl.subtitle}</div>
+          <div class="level-meta">
+            <span>${lvl.mechanics.join(" â€¢ ")}</span>
+            <span>${bestText}</span>
+          </div>
+        `;
+
+        if (isUnlocked) {
+          card.addEventListener("click", () => {
+            this.sound.playClick();
+            this.startLevel(idx);
+          });
+        }
+        this.dom.levelGrid.appendChild(card);
+      });
+    }
+
+    setState(newState) {
+      this.state = newState;
+
+      // Hide all overlays first
+      const overlays = [
+        this.dom.menuOverlay,
+        this.dom.levelSelectOverlay,
+        this.dom.instructionsOverlay,
+        this.dom.settingsOverlay,
+        this.dom.pauseOverlay,
+        this.dom.winOverlay,
+        this.dom.loseOverlay,
+        this.dom.victoryOverlay
+      ];
+      overlays.forEach((el) => el.classList.add("hidden"));
+
+      const inGameplay = [
+        STATES.PLAYING,
+        STATES.PAUSED,
+        STATES.LEVEL_COMPLETE,
+        STATES.GAME_OVER,
+        STATES.VICTORY
+      ].includes(newState);
+
+      this.dom.hudTop.classList.toggle("hidden", !inGameplay);
+      this.dom.hudBottom.classList.toggle("hidden", !inGameplay);
+      this.dom.levelBanner.classList.toggle("hidden", newState !== STATES.PLAYING);
+
+      if (newState !== STATES.PLAYING) {
+        this.dom.actionPrompt.classList.add("hidden");
+      }
+
+      switch (newState) {
+        case STATES.MENU:
+          this.refreshMenuUI();
+          this.dom.menuOverlay.classList.remove("hidden");
+          break;
+        case STATES.LEVEL_SELECT:
+          this.dom.levelSelectOverlay.classList.remove("hidden");
+          break;
+        case STATES.INSTRUCTIONS:
+          this.dom.instructionsOverlay.classList.remove("hidden");
+          break;
+        case STATES.SETTINGS:
+          this.dom.settingsOverlay.classList.remove("hidden");
+          break;
+        case STATES.PAUSED:
+          this.dom.pauseLevelDesc.textContent = this.level
+            ? `Level ${this.level.id}: ${this.level.name}`
+            : "";
+          this.dom.pauseOverlay.classList.remove("hidden");
+          break;
+        case STATES.LEVEL_COMPLETE:
+          this.dom.winOverlay.classList.remove("hidden");
+          break;
+        case STATES.GAME_OVER:
+          this.dom.loseOverlay.classList.remove("hidden");
+          break;
+        case STATES.VICTORY:
+          this.dom.victoryOverlay.classList.remove("hidden");
+          break;
+      }
+    }
+
+    togglePause() {
+      if (this.state === STATES.PLAYING) {
+        this.setState(STATES.PAUSED);
+      } else if (this.state === STATES.PAUSED) {
+        this.setState(STATES.PLAYING);
+      }
+    }
+
+    startLevel(index) {
+      this.currentLevelIndex = clamp(index, 0, this.levels.length - 1);
+      const template = this.levels[this.currentLevelIndex];
+      this.level = template;
+
+      this.sound.ensureContext();
+      if (this.saveData.settings.sound && this.saveData.settings.music) {
+        this.sound.startMusic();
+      }
+
+      this.maxLives = this.saveData.settings.cores || 3;
+      this.lives = this.maxLives;
