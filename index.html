@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CONDUIT INCLINOMETER â€” 2D Substation Arcade</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Arcade HUD Bar -->
+    <header id="hudTop" class="hud-bar hud-top hidden" aria-label="Game Status HUD">
+      <div class="hud-group hud-left">
+        <div class="hud-stat">
+          <span class="hud-label">LEVEL</span>
+          <span id="hudLevel" class="hud-value accent-cyan">01 / 10</span>
+        </div>
+        <div class="hud-stat">
+          <span class="hud-label">SCORE</span>
+          <span id="hudScore" class="hud-value accent-amber">00000</span>
+        </div>
+        <div class="hud-stat">
+          <span class="hud-label">TIME</span>
+          <span id="hudTimer" class="hud-value">00:00.0</span>
+        </div>
+        <div class="hud-stat">
+          <span class="hud-label">CORES</span>
+          <span id="hudLives" class="hud-value cores-display"></span>
+        </div>
+      </div>
+
+      <div class="hud-group hud-center">
+        <div class="hud-stat wide">
+          <span class="hud-label">CHECKPOINTS</span>
+          <div class="checkpoint-row">
+            <span id="hudCheckpoints" class="hud-value accent-green">0 / 1</span>
+            <div id="hudCheckpointDots" class="checkpoint-dots"></div>
+          </div>
+        </div>
+        <div class="hud-stat wide">
+          <span class="hud-label">VOLTAGE SURGE</span>
+          <span id="hudVoltage" class="status-pill status-safe">NOMINAL</span>
+        </div>
+        <div class="hud-stat wide">
+          <span class="hud-label">3S SHADOW</span>
+          <span id="hudShadow" class="status-pill status-off">INACTIVE</span>
+        </div>
+      </div>
+
+      <div class="hud-group hud-right">
+        <button id="btnHudSound" class="hud-btn" title="Toggle Sound (M)" type="button">ðŸ”Š SOUND</button>
+        <button id="btnHudRestart" class="hud-btn" title="Restart Level (R)" type="button">â†» RESTART</button>
+        <button id="btnHudPause" class="hud-btn primary" title="Pause Game (P)" type="button">â¸ PAUSE</button>
+      </div>
+    </header>
+
+    <!-- Main Viewport Stage -->
+    <main class="stage-wrapper">
+      <div class="canvas-frame">
+        <canvas id="gameCanvas" width="960" height="580"></canvas>
+
+        <!-- Floating Level Objective Banner (subtle top-center inside canvas) -->
