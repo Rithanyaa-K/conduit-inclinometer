@@ -1949,3 +1949,118 @@
         ctx.fill();
         ctx.stroke();
         ctx.fillStyle = "#fff";
+        ctx.font = "bold 9px Consolas, monospace";
+        ctx.textAlign = "center";
+        ctx.fillText("SPC", rel.x, rel.y + 3);
+        ctx.restore();
+      }
+    }
+
+    drawCheckpointsAndExit(ctx) {
+      for (const cp of this.checkpoints) {
+        ctx.save();
+        ctx.strokeStyle = cp.reached ? "#00f59b" : "#00f0ff";
+        ctx.fillStyle = cp.reached ? "rgba(0, 245, 155, 0.24)" : "rgba(0, 240, 255, 0.14)";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(cp.x, cp.y, cp.radius * 0.72, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.font = "bold 10px Consolas, monospace";
+        ctx.textAlign = "center";
+        ctx.fillStyle = cp.reached ? "#00f59b" : "#e8f4ff";
+        ctx.fillText(cp.reached ? "âœ“ CP" : `CP ${cp.index + 1}`, cp.x, cp.y + 4);
+        ctx.restore();
+      }
+
+      // Final Exit Relay
+      const ex = this.level.exit;
+      const ready = this.checkpoints.every((c) => c.reached);
+      const pulse = 1 + 0.08 * Math.sin(this.globalTime * 5);
+
+      ctx.save();
+      ctx.translate(ex.x, ex.y);
+      ctx.scale(pulse, pulse);
+      ctx.fillStyle = ready ? "rgba(0, 245, 155, 0.25)" : "rgba(255, 183, 3, 0.16)";
+      ctx.strokeStyle = ready ? "#00f59b" : "#ffb703";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(0, 0, 24, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(0, 0, 12, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.save();
+      ctx.font = "bold 10px Consolas, monospace";
+      ctx.textAlign = "center";
+      ctx.fillStyle = ready ? "#00f59b" : "#ffb703";
+      ctx.fillText(ex.label || "EXIT RELAY", ex.x, ex.y - 30);
+      ctx.restore();
+    }
+
+    drawShadowHazard(ctx) {
+      if (!this.level.shadowEnabled) return;
+
+      // Draw faint violet breadcrumb trail for recent path history
+      if (this.pathHistory.length > 2) {
+        ctx.save();
+        ctx.strokeStyle = "rgba(181, 101, 255, 0.22)";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        for (let i = 0; i < this.pathHistory.length; i += 3) {
+          const pt = this.pathHistory[i];
+          if (i === 0) ctx.moveTo(pt.x, pt.y);
+          else ctx.lineTo(pt.x, pt.y);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      if (!this.shadowPos) return;
+
+      ctx.save();
+      if (!this.shadowActive) {
+        // 3.0s spawn rift countdown ring
+        const prog = clamp(this.shadowClock / SHADOW_DELAY, 0, 1);
+        ctx.strokeStyle = "#b565ff";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(this.shadowPos.x, this.shadowPos.y, 20, -Math.PI / 2, -Math.PI / 2 + prog * Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = "#e3b8ff";
+        ctx.font = "bold 10px Consolas, monospace";
+        ctx.textAlign = "center";
+        ctx.fillText(`${(SHADOW_DELAY - this.shadowClock).toFixed(1)}s`, this.shadowPos.x, this.shadowPos.y + 4);
+      } else {
+        // Active trailing shadow entity
+        const r = 16 + Math.sin(this.globalTime * 10) * 2;
+        const grad = ctx.createRadialGradient(this.shadowPos.x, this.shadowPos.y, 3, this.shadowPos.x, this.shadowPos.y, r + 10);
+        grad.addColorStop(0, "#12031f");
+        grad.addColorStop(0.65, "rgba(181, 101, 255, 0.85)");
+        grad.addColorStop(1, "rgba(181, 101, 255, 0)");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(this.shadowPos.x, this.shadowPos.y, r + 10, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = "#f2d6ff";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(this.shadowPos.x, this.shadowPos.y, 12, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = "#f2d6ff";
+        ctx.font = "bold 9px Consolas, monospace";
+        ctx.textAlign = "center";
+        ctx.fillText("3S SHADOW", this.shadowPos.x, this.shadowPos.y - 22);
+      }
+      ctx.restore();
+    }
