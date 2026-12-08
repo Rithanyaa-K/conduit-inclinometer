@@ -1490,3 +1490,118 @@
         <div class="score-row"><span>Time Elapsed</span><span>${formatTime(this.levelTime)}</span></div>
         <div class="score-row total"><span>SCORE</span><span>${this.score} pts</span></div>
       `;
+      this.setState(STATES.GAME_OVER);
+    }
+
+    updateHUD() {
+      if (!this.level) return;
+
+      this.dom.hudLevel.textContent = `${String(this.level.id).padStart(2, "0")} / ${this.levels.length}`;
+      this.dom.hudScore.textContent = String(this.score).padStart(5, "0");
+      this.dom.hudTimer.textContent =
+        this.timeRemaining !== null ? formatTime(this.timeRemaining) : formatTime(this.levelTime);
+
+      // Cores / Lives pips
+      let pipsHtml = "";
+      for (let i = 0; i < this.maxLives; i++) {
+        pipsHtml += `<span class="core-pip ${i >= this.lives ? "lost" : ""}"></span>`;
+      }
+      this.dom.hudLives.innerHTML = pipsHtml;
+
+      // Checkpoints
+      const doneCp = this.checkpoints.filter((c) => c.reached).length;
+      this.dom.hudCheckpoints.textContent = `${doneCp} / ${this.checkpoints.length}`;
+      const dots = this.dom.hudCheckpointDots.children;
+      for (let i = 0; i < dots.length; i++) {
+        dots[i].classList.toggle("done", this.checkpoints[i].reached);
+      }
+
+      // Voltage status pill
+      let vState = "NOMINAL";
+      let vClass = "status-safe";
+      if (this.surges.length === 0) {
+        vState = "NONE";
+        vClass = "status-off";
+      } else if (this.surges.some((s) => s.state === "ACTIVE")) {
+        vState = "ARCING!";
+        vClass = "status-danger";
+      } else if (this.surges.some((s) => s.state === "WARN")) {
+        vState = "WARNING";
+        vClass = "status-warn";
+      } else if (this.surges.every((s) => s.state === "SUPPRESSED")) {
+        vState = "SUPPRESSED";
+        vClass = "status-safe";
+      }
+      this.dom.hudVoltage.textContent = vState;
+      this.dom.hudVoltage.className = `status-pill ${vClass}`;
+
+      // Shadow status pill
+      if (!this.level.shadowEnabled) {
+        this.dom.hudShadow.textContent = "INACTIVE";
+        this.dom.hudShadow.className = "status-pill status-off";
+      } else if (!this.shadowActive) {
+        const rem = Math.max(0, SHADOW_DELAY - this.shadowClock).toFixed(1);
+        this.dom.hudShadow.textContent = `SPAWN ${rem}s`;
+        this.dom.hudShadow.className = "status-pill status-shadow";
+      } else if (this.player.inSafeZone) {
+        this.dom.hudShadow.textContent = "SHIELDED";
+        this.dom.hudShadow.className = "status-pill status-safe";
+      } else if (this.shadowDistance < 95) {
+        this.dom.hudShadow.textContent = `DANGER ${Math.round(this.shadowDistance)}px`;
+        this.dom.hudShadow.className = "status-pill status-danger";
+      } else {
+        this.dom.hudShadow.textContent = `${Math.round(this.shadowDistance)}px BACK`;
+        this.dom.hudShadow.className = "status-pill status-shadow";
+      }
+
+      // Gauges A & B
+      this.updateGaugeDOM(this.loads[0], this.dom.gaugeCardA, this.dom.bobAngleA, this.dom.bobNeedleA, this.dom.stabFillA, this.dom.stabPctA);
+      if (this.level.dualConduit) {
+        this.updateGaugeDOM(this.loads[1], this.dom.gaugeCardB, this.dom.bobAngleB, this.dom.bobNeedleB, this.dom.stabFillB, this.dom.stabPctB);
+      }
+    }
+
+    updateGaugeDOM(load, cardEl, angleEl, needleEl, fillEl, pctEl) {
+      const ang = load.bobAngle;
+      const abs = Math.abs(ang);
+      angleEl.textContent = `${ang >= 0 ? "+" : ""}${ang.toFixed(1)}Â°`;
+      const pctPos = clamp(50 + (ang / 48) * 50, 2, 98);
+      needleEl.style.left = `${pctPos}%`;
+
+      const stab = Math.round(load.stability);
+      fillEl.style.width = `${stab}%`;
+      pctEl.textContent = `${stab}%`;
+
+      cardEl.classList.toggle("warn-state", abs > 22 && abs <= 36);
+      cardEl.classList.toggle("danger-state", abs > 36);
+
+      if (stab < 35) {
+        fillEl.style.background = "linear-gradient(90deg, #ff3366, #ffb703)";
+      } else if (abs > 22) {
+        fillEl.style.background = "linear-gradient(90deg, #ffb703, #00f0ff)";
+      } else {
+        fillEl.style.background = "linear-gradient(90deg, #00f59b, #00f0ff)";
+      }
+    }
+
+    // ==================== RENDERING ====================
+    render() {
+      const ctx = this.ctx;
+      ctx.save();
+
+      if (this.shakeTimer > 0) {
+        const sx = (Math.random() - 0.5) * this.shakeIntensity * 2;
+        const sy = (Math.random() - 0.5) * this.shakeIntensity * 2;
+        ctx.translate(sx, sy);
+      }
+
+      this.drawSubstationBackground(ctx);
+
+      if (this.state === STATES.MENU || this.state === STATES.LEVEL_SELECT || this.state === STATES.INSTRUCTIONS || this.state === STATES.SETTINGS) {
+        this.drawAnimatedMenuConduits(ctx);
+      } else if (this.level) {
+        this.drawLevelTrack(ctx);
+        this.drawSafeZones(ctx);
+        this.drawRotatingRelays(ctx);
+        this.drawMovingPlatforms(ctx);
+        this.drawSurges(ctx);
