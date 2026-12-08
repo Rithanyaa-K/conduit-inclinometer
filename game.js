@@ -227,3 +227,118 @@
         bobAngleA: document.getElementById("bobAngleA"),
         bobNeedleA: document.getElementById("bobNeedleA"),
         stabFillA: document.getElementById("stabFillA"),
+        stabPctA: document.getElementById("stabPctA"),
+        gaugeCardB: document.getElementById("gaugeCardB"),
+        bobAngleB: document.getElementById("bobAngleB"),
+        bobNeedleB: document.getElementById("bobNeedleB"),
+        stabFillB: document.getElementById("stabFillB"),
+        stabPctB: document.getElementById("stabPctB"),
+        missionCard: document.getElementById("missionCard"),
+        missionTag: document.getElementById("missionTag"),
+        missionText: document.getElementById("missionText"),
+
+        trimSlider: document.getElementById("trimSlider"),
+        trimValue: document.getElementById("trimValue"),
+        btnTiltLeft: document.getElementById("btnTiltLeft"),
+        btnTiltRight: document.getElementById("btnTiltRight"),
+        btnSwitchLane: document.getElementById("btnSwitchLane"),
+        btnInteractRelay: document.getElementById("btnInteractRelay"),
+        btnActivateSwitch: document.getElementById("btnActivateSwitch"),
+        btnCenterTrim: document.getElementById("btnCenterTrim")
+      };
+    }
+
+    bindEvents() {
+      const clickSound = () => this.sound.playClick();
+
+      // Main Menu
+      this.dom.btnPlayGame.addEventListener("click", () => {
+        clickSound();
+        const targetLvl = Math.min(this.saveData.unlockedLevel, this.levels.length);
+        this.startLevel(targetLvl - 1);
+      });
+      this.dom.btnLevelSelect.addEventListener("click", () => {
+        clickSound();
+        this.renderLevelSelect();
+        this.setState(STATES.LEVEL_SELECT);
+      });
+      this.dom.btnInstructions.addEventListener("click", () => {
+        clickSound();
+        this.returnState = STATES.MENU;
+        this.setState(STATES.INSTRUCTIONS);
+      });
+      this.dom.btnMenuSound.addEventListener("click", () => {
+        this.toggleSound();
+        clickSound();
+      });
+      this.dom.btnSettings.addEventListener("click", () => {
+        clickSound();
+        this.refreshSettingsUI();
+        this.setState(STATES.SETTINGS);
+      });
+
+      // Modal backs
+      document.getElementById("btnCloseLevelSelect").addEventListener("click", () => {
+        clickSound();
+        this.setState(STATES.MENU);
+      });
+      document.getElementById("btnCloseInstructions").addEventListener("click", () => {
+        clickSound();
+        this.setState(this.returnState || STATES.MENU);
+      });
+      document.getElementById("btnInstructionsPlay").addEventListener("click", () => {
+        clickSound();
+        const targetLvl = Math.min(this.saveData.unlockedLevel, this.levels.length);
+        this.startLevel(targetLvl - 1);
+      });
+      document.getElementById("btnCloseSettings").addEventListener("click", () => {
+        clickSound();
+        this.setState(STATES.MENU);
+      });
+
+      // Settings toggles
+      this.dom.btnSettingSound.addEventListener("click", () => {
+        this.toggleSound();
+        this.refreshSettingsUI();
+        clickSound();
+      });
+      this.dom.btnSettingMusic.addEventListener("click", () => {
+        this.saveData.settings.music = !this.saveData.settings.music;
+        this.applySettingsToAudio();
+        this.persistSaveData();
+        this.refreshSettingsUI();
+        clickSound();
+      });
+      this.dom.btnSettingControls.addEventListener("click", () => {
+        this.saveData.settings.controls =
+          this.saveData.settings.controls === "arrows" ? "wasd" : "arrows";
+        this.persistSaveData();
+        this.refreshSettingsUI();
+        clickSound();
+      });
+      this.dom.btnSettingLives.addEventListener("click", () => {
+        this.saveData.settings.cores = this.saveData.settings.cores === 3 ? 1 : 3;
+        this.persistSaveData();
+        this.refreshSettingsUI();
+        clickSound();
+      });
+      this.dom.btnResetProgress.addEventListener("click", () => {
+        this.saveData.unlockedLevel = 1;
+        this.saveData.completed = {};
+        this.persistSaveData();
+        this.refreshMenuUI();
+        this.renderLevelSelect();
+        clickSound();
+      });
+
+      // HUD Top buttons
+      this.dom.btnHudSound.addEventListener("click", () => {
+        this.toggleSound();
+        clickSound();
+      });
+      this.dom.btnHudRestart.addEventListener("click", () => {
+        clickSound();
+        this.startLevel(this.currentLevelIndex);
+      });
+      this.dom.btnHudPause.addEventListener("click", () => {
+        clickSound();
