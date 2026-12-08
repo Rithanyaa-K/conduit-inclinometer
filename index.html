@@ -185,3 +185,66 @@
                 <div class="modal-kicker">SYSTEM CONFIG</div>
                 <h2>SETTINGS</h2>
               </div>
+              <button id="btnCloseSettings" class="close-btn" type="button">âœ• BACK</button>
+            </div>
+            <div class="settings-list">
+              <div class="setting-row">
+                <div>
+                  <div class="setting-name">Master Audio</div>
+                  <div class="setting-desc">Synthesized arcade sound effects and substation ambience</div>
+                </div>
+                <button id="btnSettingSound" class="toggle-btn" type="button">ON</button>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <div class="setting-name">Ambient Music</div>
+                  <div class="setting-desc">Futuristic low-hum substation synth pulse</div>
+                </div>
+                <button id="btnSettingMusic" class="toggle-btn" type="button">ON</button>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <div class="setting-name">Control Preset</div>
+                  <div class="setting-desc">Choose between Arrows Move + A/D Balance, or WASD Move + Arrows Balance</div>
+                </div>
+                <button id="btnSettingControls" class="toggle-btn wide" type="button">ARROWS MOVE / A-D TILT</button>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <div class="setting-name">Integrity Cores (Lives)</div>
+                  <div class="setting-desc">3 Cores (Easy Arcade) or 1 Core (Sudden Death)</div>
+                </div>
+                <button id="btnSettingLives" class="toggle-btn" type="button">3 CORES</button>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <div class="setting-name">Reset Save Progress</div>
+                  <div class="setting-desc">Clear unlocked levels and high scores from localStorage</div>
+                </div>
+                <button id="btnResetProgress" class="toggle-btn danger" type="button">RESET DATA</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PAUSE OVERLAY -->
+        <section id="pauseOverlay" class="overlay modal-overlay hidden">
+          <div class="modal-card narrow-modal">
+            <div class="modal-kicker">SYSTEM HALTED</div>
+            <h2>GAME PAUSED</h2>
+            <p id="pauseLevelDesc" class="modal-sub"></p>
+            <div class="modal-stack-btns">
+              <button id="btnResume" class="arcade-btn btn-play" type="button">â–¶ RESUME (P)</button>
+              <button id="btnPauseRestart" class="arcade-btn" type="button">â†» RESTART LEVEL (R)</button>
+              <button id="btnPauseLevels" class="arcade-btn" type="button">âŠž LEVEL SELECT</button>
+              <button id="btnPauseMenu" class="arcade-btn" type="button">âŒ‚ MAIN MENU</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- LEVEL COMPLETE OVERLAY -->
+        <section id="winOverlay" class="overlay modal-overlay hidden">
+          <div class="modal-card narrow-modal win-card">
+            <div class="modal-kicker accent-green">RELAY SYNCHRONIZED</div>
+            <h2 id="winTitle">LEVEL COMPLETE!</h2>
+            <div id="winScoreBreakdown" class="score-breakdown"></div>
