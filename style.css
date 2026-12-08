@@ -666,3 +666,170 @@ body {
 
 .info-box strong {
   color: var(--text-main);
+}
+
+.modal-footer {
+  margin-top: 14px;
+  display: flex;
+  justify-content: center;
+}
+
+/* Settings */
+.settings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: rgba(8, 16, 32, 0.78);
+  border: 1px solid rgba(0, 240, 255, 0.18);
+}
+
+.setting-name {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.setting-desc {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.toggle-btn {
+  min-width: 82px;
+  padding: 7px 12px;
+  border-radius: 7px;
+  border: 1px solid var(--cyan);
+  background: rgba(0, 240, 255, 0.16);
+  color: var(--cyan);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.toggle-btn.wide {
+  min-width: 195px;
+}
+
+.toggle-btn.off {
+  border-color: rgba(138, 164, 200, 0.4);
+  background: rgba(138, 164, 200, 0.1);
+  color: var(--text-muted);
+}
+
+.toggle-btn.danger {
+  border-color: rgba(255, 51, 102, 0.65);
+  background: rgba(255, 51, 102, 0.16);
+  color: var(--red);
+}
+
+/* Win / Lose Breakdown */
+.score-breakdown {
+  background: rgba(7, 14, 28, 0.85);
+  border: 1px solid rgba(0, 240, 255, 0.22);
+  border-radius: 9px;
+  padding: 10px 14px;
+  margin: 12px 0 14px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.score-row {
+  display: flex;
+  justify-content: space-between;
+}
+
+.score-row.total {
+  border-top: 1px solid rgba(0, 240, 255, 0.25);
+  padding-top: 6px;
+  margin-top: 3px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--amber);
+}
+
+.modal-stack-btns {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.modal-stack-btns.horizontal {
+  flex-direction: row;
+  justify-content: center;
+}
+
+/* Bottom HUD Inclinometer Deck */
+.hud-bottom {
+  padding: 8px 14px;
+  gap: 14px;
+}
+
+.inclinometer-card {
+  flex: 1;
+  max-width: 295px;
+  background: rgba(8, 16, 32, 0.88);
+  border: 1.5px solid rgba(0, 240, 255, 0.24);
+  border-radius: 9px;
+  padding: 6px 10px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.inclinometer-card.active-lane {
+  border-color: var(--cyan);
+  box-shadow: 0 0 14px rgba(0, 240, 255, 0.22);
+}
+
+.inclinometer-card.warn-state {
+  border-color: var(--amber);
+  box-shadow: 0 0 14px rgba(255, 183, 3, 0.35);
+}
+
+.inclinometer-card.danger-state {
+  border-color: var(--red);
+  box-shadow: 0 0 16px rgba(255, 51, 102, 0.5);
+}
+
+.gauge-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.gauge-title {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.gauge-angle {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--cyan);
+}
+
+.balance-meter-track {
+  position: relative;
+  height: 12px;
+  border-radius: 6px;
+  overflow: hidden;
+  display: flex;
+  background: #0b1426;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  margin-bottom: 5px;
