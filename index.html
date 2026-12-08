@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CONDUIT INCLINOMETER â€” 2D Substation Arcade</title>
+  <title>CONDUIT INCLINOMETER — 2D Substation Arcade</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -48,9 +48,9 @@
       </div>
 
       <div class="hud-group hud-right">
-        <button id="btnHudSound" class="hud-btn" title="Toggle Sound (M)" type="button">ðŸ”Š SOUND</button>
-        <button id="btnHudRestart" class="hud-btn" title="Restart Level (R)" type="button">â†» RESTART</button>
-        <button id="btnHudPause" class="hud-btn primary" title="Pause Game (P)" type="button">â¸ PAUSE</button>
+        <button id="btnHudSound" class="hud-btn" title="Toggle Sound (M)" type="button">🔊 SOUND</button>
+        <button id="btnHudRestart" class="hud-btn" title="Restart Level (R)" type="button">↻ RESTART</button>
+        <button id="btnHudPause" class="hud-btn primary" title="Pause Game (P)" type="button">⏸ PAUSE</button>
       </div>
     </header>
 
@@ -71,7 +71,7 @@
         <!-- MAIN MENU OVERLAY -->
         <section id="menuOverlay" class="overlay menu-overlay">
           <div class="menu-card">
-            <div class="title-badge">SUBSTATION RELAY ARCADE â€¢ 10 LEVELS</div>
+            <div class="title-badge">SUBSTATION RELAY ARCADE • 10 LEVELS</div>
             <h1 class="game-title">
               <span class="title-conduit">CONDUIT</span>
               <span class="title-inclinometer">INCLINOMETER</span>
@@ -83,12 +83,12 @@
 
             <div class="menu-actions">
               <button id="btnPlayGame" class="arcade-btn btn-play" type="button">
-                <span class="btn-icon">â–¶</span>
+                <span class="btn-icon">▶</span>
                 <span>PLAY GAME</span>
                 <span id="playContinueTag" class="btn-tag">LVL 1</span>
               </button>
               <button id="btnLevelSelect" class="arcade-btn" type="button">
-                <span class="btn-icon">âŠž</span>
+                <span class="btn-icon">⊞</span>
                 <span>LEVEL SELECTION</span>
                 <span id="unlockedCountTag" class="btn-tag">1 / 10</span>
               </button>
@@ -98,16 +98,16 @@
               </button>
               <div class="menu-row-split">
                 <button id="btnMenuSound" class="arcade-btn compact" type="button">
-                  <span>ðŸ”Š SOUND: ON</span>
+                  <span>🔊 SOUND: ON</span>
                 </button>
                 <button id="btnSettings" class="arcade-btn compact" type="button">
-                  <span>âš™ SETTINGS</span>
+                  <span>⚙ SETTINGS</span>
                 </button>
               </div>
             </div>
 
             <div class="menu-footer-note">
-              <span>Arrows / WS: Move</span> â€¢ <span>A / D: Balance</span> â€¢ <span>Space: Relay / Lane</span> â€¢ <span>E: Switch</span>
+              <span>Arrows / WS: Move</span> • <span>A / D: Balance</span> • <span>Space: Relay / Lane</span> • <span>E: Switch</span>
             </div>
           </div>
         </section>
@@ -118,9 +118,9 @@
             <div class="modal-header">
               <div>
                 <div class="modal-kicker">SUBSTATION GRID</div>
-                <h2>SELECT LEVEL (1â€“10)</h2>
+                <h2>SELECT LEVEL (1–10)</h2>
               </div>
-              <button id="btnCloseLevelSelect" class="close-btn" type="button">âœ• BACK</button>
+              <button id="btnCloseLevelSelect" class="close-btn" type="button">✕ BACK</button>
             </div>
             <div id="levelGrid" class="level-grid"></div>
           </div>
@@ -134,7 +134,7 @@
                 <div class="modal-kicker">OPERATOR MANUAL</div>
                 <h2>HOW TO PLAY</h2>
               </div>
-              <button id="btnCloseInstructions" class="close-btn" type="button">âœ• BACK</button>
+              <button id="btnCloseInstructions" class="close-btn" type="button">✕ BACK</button>
             </div>
             <div class="instructions-grid">
               <div class="info-box">
@@ -151,9 +151,9 @@
               <div class="info-box">
                 <h3>2. Plumb-Bob Balance</h3>
                 <ul>
-                  <li>Steep switchbacks tilt your load. Keep the <strong>plumb-bob angle</strong> inside the green safe zone (within Â±22Â°).</li>
-                  <li>Exceeding Â±36Â° drains <strong>Stability</strong> and triggers a warning. Counter-tilt with <strong>A / D</strong> before Stability reaches 0% to recover!</li>
-                  <li>Dual Conduit levels (6, 9, 10) feature <strong>two parallel lanes</strong> â€” press <strong>Space / Q / 1 / 2</strong> or click a gauge to balance each load.</li>
+                  <li>Steep switchbacks tilt your load. Keep the <strong>plumb-bob angle</strong> inside the green safe zone (within ±22°).</li>
+                  <li>Exceeding ±36° drains <strong>Stability</strong> and triggers a warning. Counter-tilt with <strong>A / D</strong> before Stability reaches 0% to recover!</li>
+                  <li>Dual Conduit levels (6, 9, 10) feature <strong>two parallel lanes</strong> — press <strong>Space / Q / 1 / 2</strong> or click a gauge to balance each load.</li>
                 </ul>
               </div>
               <div class="info-box">
@@ -172,7 +172,7 @@
               </div>
             </div>
             <div class="modal-footer">
-              <button id="btnInstructionsPlay" class="arcade-btn btn-play compact-play" type="button">â–¶ START PLAYING</button>
+              <button id="btnInstructionsPlay" class="arcade-btn btn-play compact-play" type="button">▶ START PLAYING</button>
             </div>
           </div>
         </section>
@@ -185,7 +185,7 @@
                 <div class="modal-kicker">SYSTEM CONFIG</div>
                 <h2>SETTINGS</h2>
               </div>
-              <button id="btnCloseSettings" class="close-btn" type="button">âœ• BACK</button>
+              <button id="btnCloseSettings" class="close-btn" type="button">✕ BACK</button>
             </div>
             <div class="settings-list">
               <div class="setting-row">
@@ -234,10 +234,10 @@
             <h2>GAME PAUSED</h2>
             <p id="pauseLevelDesc" class="modal-sub"></p>
             <div class="modal-stack-btns">
-              <button id="btnResume" class="arcade-btn btn-play" type="button">â–¶ RESUME (P)</button>
-              <button id="btnPauseRestart" class="arcade-btn" type="button">â†» RESTART LEVEL (R)</button>
-              <button id="btnPauseLevels" class="arcade-btn" type="button">âŠž LEVEL SELECT</button>
-              <button id="btnPauseMenu" class="arcade-btn" type="button">âŒ‚ MAIN MENU</button>
+              <button id="btnResume" class="arcade-btn btn-play" type="button">▶ RESUME (P)</button>
+              <button id="btnPauseRestart" class="arcade-btn" type="button">↻ RESTART LEVEL (R)</button>
+              <button id="btnPauseLevels" class="arcade-btn" type="button">⊞ LEVEL SELECT</button>
+              <button id="btnPauseMenu" class="arcade-btn" type="button">⌂ MAIN MENU</button>
             </div>
           </div>
         </section>
@@ -249,9 +249,9 @@
             <h2 id="winTitle">LEVEL COMPLETE!</h2>
             <div id="winScoreBreakdown" class="score-breakdown"></div>
             <div class="modal-stack-btns">
-              <button id="btnNextLevel" class="arcade-btn btn-play" type="button">â–¶ NEXT LEVEL</button>
-              <button id="btnWinReplay" class="arcade-btn" type="button">â†» REPLAY LEVEL</button>
-              <button id="btnWinMenu" class="arcade-btn" type="button">âŒ‚ MAIN MENU</button>
+              <button id="btnNextLevel" class="arcade-btn btn-play" type="button">▶ NEXT LEVEL</button>
+              <button id="btnWinReplay" class="arcade-btn" type="button">↻ REPLAY LEVEL</button>
+              <button id="btnWinMenu" class="arcade-btn" type="button">⌂ MAIN MENU</button>
             </div>
           </div>
         </section>
@@ -264,9 +264,9 @@
             <p id="loseReason" class="modal-sub">Load stability compromised.</p>
             <div id="loseStats" class="score-breakdown"></div>
             <div class="modal-stack-btns">
-              <button id="btnRetryLevel" class="arcade-btn btn-play" type="button">â†» RETRY LEVEL (R)</button>
-              <button id="btnLoseLevels" class="arcade-btn" type="button">âŠž LEVEL SELECT</button>
-              <button id="btnLoseMenu" class="arcade-btn" type="button">âŒ‚ MAIN MENU</button>
+              <button id="btnRetryLevel" class="arcade-btn btn-play" type="button">↻ RETRY LEVEL (R)</button>
+              <button id="btnLoseLevels" class="arcade-btn" type="button">⊞ LEVEL SELECT</button>
+              <button id="btnLoseMenu" class="arcade-btn" type="button">⌂ MAIN MENU</button>
             </div>
           </div>
         </section>
@@ -282,8 +282,8 @@
             </p>
             <div id="victoryStats" class="score-breakdown"></div>
             <div class="modal-stack-btns horizontal">
-              <button id="btnVictoryLevels" class="arcade-btn btn-play" type="button">âŠž REPLAY ANY LEVEL</button>
-              <button id="btnVictoryMenu" class="arcade-btn" type="button">âŒ‚ MAIN MENU</button>
+              <button id="btnVictoryLevels" class="arcade-btn btn-play" type="button">⊞ REPLAY ANY LEVEL</button>
+              <button id="btnVictoryMenu" class="arcade-btn" type="button">⌂ MAIN MENU</button>
             </div>
           </div>
         </section>
@@ -296,7 +296,7 @@
       <div id="gaugeCardA" class="inclinometer-card active-lane" title="Click to select Lane A">
         <div class="gauge-header">
           <span id="gaugeTitleA" class="gauge-title">INCLINOMETER A</span>
-          <span id="bobAngleA" class="gauge-angle">0.0Â°</span>
+          <span id="bobAngleA" class="gauge-angle">0.0°</span>
         </div>
         <div class="balance-meter-track">
           <div class="meter-danger left"></div>
@@ -310,3 +310,66 @@
           <span class="stab-label">STABILITY</span>
           <div class="stab-bar-bg">
             <div id="stabFillA" class="stab-bar-fill" style="width: 100%"></div>
+          </div>
+          <span id="stabPctA" class="stab-pct">100%</span>
+        </div>
+      </div>
+
+      <!-- Interactive Mouse/Touch Inclinometer Trim + Action Pad -->
+      <div class="control-deck">
+        <div class="trim-controls">
+          <button id="btnTiltLeft" class="deck-btn" type="button" title="Tilt Left (A)">◀ TILT [A]</button>
+          <div class="trim-readout">
+            <span class="trim-label">TRIM</span>
+            <input id="trimSlider" type="range" min="-35" max="35" value="0" step="1" aria-label="Inclinometer Trim Angle" />
+            <span id="trimValue" class="trim-deg">0°</span>
+          </div>
+          <button id="btnTiltRight" class="deck-btn" type="button" title="Tilt Right (D)">TILT [D] ▶</button>
+        </div>
+        <div class="action-controls">
+          <button id="btnSwitchLane" class="deck-btn lane-btn hidden" type="button" title="Switch Active Conduit Lane (Q / Space)">⇄ LANE A/B [Q]</button>
+          <button id="btnInteractRelay" class="deck-btn relay-btn" type="button" title="Interact with Relay (Space)">⚡ RELAY [SPACE]</button>
+          <button id="btnActivateSwitch" class="deck-btn switch-btn" type="button" title="Activate Nearby Switch (E)">⚙ SWITCH [E]</button>
+          <button id="btnCenterTrim" class="deck-btn" type="button" title="Reset Trim to 0°">⌖ LEVEL</button>
+        </div>
+      </div>
+
+      <!-- Secondary Inclinometer Gauge (Lane B — visible on Dual Conduit levels) -->
+      <div id="gaugeCardB" class="inclinometer-card hidden" title="Click to select Lane B">
+        <div class="gauge-header">
+          <span class="gauge-title">INCLINOMETER B</span>
+          <span id="bobAngleB" class="gauge-angle">0.0°</span>
+        </div>
+        <div class="balance-meter-track">
+          <div class="meter-danger left"></div>
+          <div class="meter-warn left"></div>
+          <div class="meter-safe"></div>
+          <div class="meter-warn right"></div>
+          <div class="meter-danger right"></div>
+          <div id="bobNeedleB" class="meter-needle" style="left: 50%"></div>
+        </div>
+        <div class="stability-row">
+          <span class="stab-label">STABILITY</span>
+          <div class="stab-bar-bg">
+            <div id="stabFillB" class="stab-bar-fill" style="width: 100%"></div>
+          </div>
+          <span id="stabPctB" class="stab-pct">100%</span>
+        </div>
+      </div>
+
+      <!-- Single-lane Hint Card (when Lane B is hidden, keeps deck symmetrical) -->
+      <div id="missionCard" class="inclinometer-card mission-card">
+        <div class="gauge-header">
+          <span class="gauge-title">SECTOR OBJECTIVE</span>
+          <span id="missionTag" class="gauge-angle accent-cyan">SINGLE</span>
+        </div>
+        <p id="missionText" class="mission-text">Balance plumb-bob across switchbacks.</p>
+      </div>
+    </footer>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="levels.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
