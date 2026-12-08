@@ -14,3 +14,7 @@ A 2D HTML5 Canvas arcade game featuring **10 playable levels** across futuristic
 - **E**: Activate nearby substation switches
 - **Space**: Interact with relay mechanisms / switch active lane
 - **P / R / M**: Pause / Restart / Mute sound
+
+## Running
+Open `index.html` directly in any modern browser.
+
