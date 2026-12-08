@@ -916,3 +916,118 @@
         this.updatePlaying(dt);
       } else {
         this.updateBackgroundFX(dt);
+      }
+
+      this.render();
+      requestAnimationFrame((t) => this.loop(t));
+    }
+
+    updateBackgroundFX(dt) {
+      for (const p of this.menuParticles) {
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        if (p.x < 0) p.x += CANVAS_W;
+        if (p.x > CANVAS_W) p.x -= CANVAS_W;
+        if (p.y < 0) p.y += CANVAS_H;
+        if (p.y > CANVAS_H) p.y -= CANVAS_H;
+      }
+
+      if (this.state === STATES.VICTORY) {
+        this.victoryFireworkTimer -= dt;
+        if (this.victoryFireworkTimer <= 0) {
+          this.victoryFireworkTimer = 0.42;
+          const colors = ["#00f0ff", "#ffb703", "#00f59b", "#b565ff"];
+          const fx = 120 + Math.random() * (CANVAS_W - 240);
+          const fy = 80 + Math.random() * (CANVAS_H - 220);
+          this.emitBurst(fx, fy, colors[Math.floor(Math.random() * colors.length)], 22);
+        }
+      }
+      this.updateParticles(dt);
+    }
+
+    updateParticles(dt) {
+      for (let i = this.particles.length - 1; i >= 0; i--) {
+        const p = this.particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vx *= 0.96;
+        p.vy *= 0.96;
+        p.life -= dt;
+        if (p.life <= 0) this.particles.splice(i, 1);
+      }
+      for (let i = this.floatingAlerts.length - 1; i >= 0; i--) {
+        const a = this.floatingAlerts[i];
+        a.y -= 28 * dt;
+        a.life -= dt;
+        if (a.life <= 0) this.floatingAlerts.splice(i, 1);
+      }
+    }
+
+    updatePlaying(dt) {
+      this.levelTime += dt;
+      if (this.timeRemaining !== null) {
+        this.timeRemaining -= dt;
+        if (this.timeRemaining <= 0) {
+          this.timeRemaining = 0;
+          this.triggerGameOver("Substation relay timer expired before route completion.");
+          return;
+        }
+      }
+
+      if (this.player.invulnTimer > 0) this.player.invulnTimer = Math.max(0, this.player.invulnTimer - dt);
+      if (this.stabilizeTimer > 0) this.stabilizeTimer = Math.max(0, this.stabilizeTimer - dt);
+      if (this.shakeTimer > 0) this.shakeTimer = Math.max(0, this.shakeTimer - dt);
+
+      // Update dynamic entities
+      this.updateDynamicEntities(dt);
+
+      // Handle movement & containment
+      this.updatePlayerMovement(dt);
+
+      // Handle inclinometer trim & plumb-bob physics
+      this.updateBalancePhysics(dt);
+
+      // Update surges & check shock collision
+      this.updateSurges(dt);
+
+      // Update 3-second trailing shadow
+      this.updateShadow(dt);
+
+      // Check checkpoints & exit relay
+      this.updateObjectives(dt);
+
+      // Update particles & HUD
+      this.updateParticles(dt);
+      this.updateHUD();
+    }
+
+    updateDynamicEntities(dt) {
+      // Moving Checkpoints
+      for (const cp of this.checkpoints) {
+        if (cp.moving && !cp.reached) {
+          cp.phase += dt * (cp.speed || 0.9);
+          const alpha = (Math.sin(cp.phase) + 1) * 0.5;
+          cp.x = cp.x1 + (cp.x2 - cp.x1) * alpha;
+          cp.y = cp.y1 + (cp.y2 - cp.y1) * alpha;
+        }
+      }
+
+      // Rotating Relays
+      for (const rr of this.rotatingRelays) {
+        if (rr.lockedTimer > 0) {
+          rr.lockedTimer = Math.max(0, rr.lockedTimer - dt);
+          rr.currentSlope += (0 - rr.currentSlope) * 6 * dt;
+        } else {
+          rr.angle += dt * rr.speed;
+          rr.currentSlope = Math.sin(rr.angle) * rr.maxSlope;
+        }
+      }
+
+      // Moving Relay Platforms
+      for (const mp of this.movingPlatforms) {
+        mp.prevX = mp.x;
+        mp.prevY = mp.y;
+        mp.t += dt * mp.speed;
+        const alpha = (Math.sin(mp.t) + 1) * 0.5;
+        mp.x = mp.x1 + (mp.x2 - mp.x1) * alpha;
+        mp.y = mp.y1 + (mp.y2 - mp.y1) * alpha;
