@@ -801,3 +801,118 @@
       this.dom.gaugeCardB.classList.toggle("active-lane", this.activeLane === 1);
     }
 
+    switchActiveLane() {
+      if (!this.level || !this.level.dualConduit) return;
+      this.activeLane = this.activeLane === 0 ? 1 : 0;
+      this.sound.playClick();
+      this.syncTrimSlider();
+      this.spawnAlert(
+        this.player.x,
+        this.player.y - 28,
+        this.activeLane === 0 ? "LANE A ACTIVE" : "LANE B ACTIVE",
+        this.activeLane === 0 ? "#00f0ff" : "#ffb703"
+      );
+    }
+
+    handleRelayOrLaneAction() {
+      // If near an interactive relay mechanism, trigger it; otherwise in Dual Conduit switch lane!
+      for (const rel of this.relays) {
+        if (dist(this.player.x, this.player.y, rel.x, rel.y) <= rel.radius + 32) {
+          this.triggerRelay(rel);
+          return;
+        }
+      }
+      if (this.level && this.level.dualConduit) {
+        this.switchActiveLane();
+      }
+    }
+
+    activateNearbySwitch() {
+      for (const sw of this.switches) {
+        if (dist(this.player.x, this.player.y, sw.x, sw.y) <= sw.radius + 34) {
+          this.triggerSwitch(sw);
+          return;
+        }
+      }
+    }
+
+    triggerSwitch(sw) {
+      if (sw.cooldown > 0) return;
+      sw.cooldown = sw.duration + 1.5;
+      sw.activeTimer = sw.duration;
+      this.sound.playSwitch();
+      this.score += 150;
+
+      if (sw.targetSurgeId) {
+        const surge = this.surges.find((s) => s.id === sw.targetSurgeId);
+        if (surge) {
+          surge.suppressedTimer = sw.duration;
+          this.spawnAlert(sw.x, sw.y - 22, "SURGE SUPPRESSED!", "#00f59b");
+        }
+      }
+      if (sw.targetRelayId) {
+        const rr = this.rotatingRelays.find((r) => r.id === sw.targetRelayId);
+        if (rr) {
+          rr.lockedTimer = sw.duration;
+          this.spawnAlert(sw.x, sw.y - 22, "ROTATION LOCKED!", "#00f59b");
+        }
+      }
+      this.emitBurst(sw.x, sw.y, "#00f59b", 16);
+    }
+
+    triggerRelay(rel) {
+      if (rel.cooldown > 0) return;
+      rel.cooldown = rel.duration + 2.0;
+      rel.activeTimer = rel.duration;
+      this.stabilizeTimer = Math.max(this.stabilizeTimer, rel.duration);
+      this.sound.playSwitch();
+      this.score += 150;
+      this.spawnAlert(rel.x, rel.y - 24, "TRACK STABILIZED!", "#00f0ff");
+      this.emitBurst(rel.x, rel.y, "#00f0ff", 18);
+    }
+
+    createMenuParticles() {
+      const arr = [];
+      for (let i = 0; i < 42; i++) {
+        arr.push({
+          x: Math.random() * CANVAS_W,
+          y: Math.random() * CANVAS_H,
+          vx: (Math.random() - 0.5) * 32,
+          vy: (Math.random() - 0.5) * 32,
+          r: 1.5 + Math.random() * 2.5,
+          color: i % 3 === 0 ? "#ffb703" : i % 4 === 0 ? "#b565ff" : "#00f0ff"
+        });
+      }
+      return arr;
+    }
+
+    spawnAlert(x, y, text, color = "#ffffff") {
+      this.floatingAlerts.push({ x, y, text, color, life: 1.35, maxLife: 1.35 });
+    }
+
+    emitBurst(x, y, color, count = 14) {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const sp = 45 + Math.random() * 140;
+        this.particles.push({
+          x,
+          y,
+          vx: Math.cos(a) * sp,
+          vy: Math.sin(a) * sp,
+          life: 0.45 + Math.random() * 0.4,
+          maxLife: 0.85,
+          size: 2 + Math.random() * 3,
+          color
+        });
+      }
+    }
+
+    loop(now) {
+      const dt = Math.min(0.05, Math.max(0.001, (now - this.lastFrameTime) / 1000));
+      this.lastFrameTime = now;
+      this.globalTime += dt;
+
+      if (this.state === STATES.PLAYING) {
+        this.updatePlaying(dt);
+      } else {
+        this.updateBackgroundFX(dt);
