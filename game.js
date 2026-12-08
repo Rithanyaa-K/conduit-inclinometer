@@ -1375,3 +1375,118 @@
       if (!promptText) {
         for (const rel of this.relays) {
           if (rel.cooldown <= 0 && dist(this.player.x, this.player.y, rel.x, rel.y) <= rel.radius + 32) {
+            promptText = `[SPACE] ${rel.label}`;
+            break;
+          }
+        }
+      }
+      this.dom.actionPrompt.textContent = promptText;
+      this.dom.actionPrompt.classList.toggle("hidden", !promptText);
+      this.dom.btnActivateSwitch.classList.toggle("ready", promptText.startsWith("[E]"));
+      this.dom.btnInteractRelay.classList.toggle("ready", promptText.startsWith("[SPACE]"));
+
+      // Exit Relay check
+      const exit = this.level.exit;
+      if (dist(this.player.x, this.player.y, exit.x, exit.y) <= 34) {
+        const allCp = this.checkpoints.every((c) => c.reached);
+        if (allCp) {
+          this.completeLevel();
+        } else {
+          const doneCount = this.checkpoints.filter((c) => c.reached).length;
+          if (this.floatingAlerts.length === 0) {
+            this.spawnAlert(
+              exit.x - 40,
+              exit.y - 26,
+              `CHECKPOINTS ${doneCount}/${this.checkpoints.length} REQUIRED`,
+              "#ffb703"
+            );
+          }
+        }
+      }
+    }
+
+    handleHazardHit(reason) {
+      this.lives -= 1;
+      this.mistakes += 1;
+      this.shakeTimer = 0.35;
+      this.shakeIntensity = 7;
+      this.sound.playTipOver();
+      this.emitBurst(this.player.x, this.player.y, "#ff3366", 26);
+
+      if (this.lives <= 0) {
+        this.triggerGameOver(reason);
+        return;
+      }
+
+      // Respawn at last reached checkpoint with recovery grace
+      this.player.x = this.spawnPoint.x;
+      this.player.y = this.spawnPoint.y;
+      this.player.vx = 0;
+      this.player.vy = 0;
+      this.player.invulnTimer = 2.0;
+      this.loads.forEach((l) => {
+        l.trimAngle = 0;
+        l.bobAngle = 0;
+        l.bobVel = 0;
+        l.stability = 100;
+      });
+      this.syncTrimSlider();
+      this.resetShadowTracking();
+      this.spawnAlert(this.player.x, this.player.y - 28, `${reason.split(" ")[0]}! -1 CORE`, "#ff3366");
+      this.updateHUD();
+    }
+
+    completeLevel() {
+      const timeBonus = Math.max(0, Math.round((this.level.parTime * 1.6 - this.levelTime) * 18));
+      const stabilityBonus = Math.round(
+        ((this.loads[0].stability + (this.level.dualConduit ? this.loads[1].stability : 100)) / 2) * 5
+      );
+      const coreBonus = this.lives * 200;
+      const totalScore = this.score + timeBonus + stabilityBonus + coreBonus;
+
+      // Save progress
+      const prev = this.saveData.completed[this.level.id];
+      const bestScore = prev ? Math.max(prev.bestScore, totalScore) : totalScore;
+      const bestTime = prev ? Math.min(prev.bestTime, this.levelTime) : this.levelTime;
+      this.saveData.completed[this.level.id] = { bestScore, bestTime };
+      if (this.level.id >= this.saveData.unlockedLevel && this.level.id < this.levels.length) {
+        this.saveData.unlockedLevel = this.level.id + 1;
+      }
+      this.persistSaveData();
+
+      if (this.level.id === this.levels.length) {
+        // Final Level 10 Victory Animation!
+        this.sound.playVictoryFanfare();
+        const totalBest = Object.values(this.saveData.completed).reduce((acc, r) => acc + r.bestScore, 0);
+        this.dom.victoryStats.innerHTML = `
+          <div class="score-row"><span>Master Level Score</span><span>${totalScore} pts</span></div>
+          <div class="score-row"><span>Completion Time</span><span>${formatTime(this.levelTime)}</span></div>
+          <div class="score-row"><span>Cores Remaining</span><span>${this.lives} / ${this.maxLives}</span></div>
+          <div class="score-row total"><span>CUMULATIVE GRID SCORE</span><span>${totalBest} pts</span></div>
+        `;
+        this.setState(STATES.VICTORY);
+        return;
+      }
+
+      this.sound.playLevelWin();
+      this.dom.winTitle.textContent = `LEVEL ${this.level.id} COMPLETE!`;
+      this.dom.winScoreBreakdown.innerHTML = `
+        <div class="score-row"><span>Navigation & Balance</span><span>+${this.score}</span></div>
+        <div class="score-row"><span>Time Efficiency Bonus</span><span>+${timeBonus}</span></div>
+        <div class="score-row"><span>Stability Bonus</span><span>+${stabilityBonus}</span></div>
+        <div class="score-row"><span>Core Integrity (${this.lives}x)</span><span>+${coreBonus}</span></div>
+        <div class="score-row total"><span>TOTAL LEVEL SCORE</span><span>${totalScore} pts</span></div>
+      `;
+      this.setState(STATES.LEVEL_COMPLETE);
+    }
+
+    triggerGameOver(reason) {
+      this.sound.playGameOver();
+      this.dom.loseReason.textContent = reason;
+      const cpDone = this.checkpoints.filter((c) => c.reached).length;
+      this.dom.loseStats.innerHTML = `
+        <div class="score-row"><span>Level</span><span>${this.level.id} â€” ${this.level.name}</span></div>
+        <div class="score-row"><span>Checkpoints</span><span>${cpDone} / ${this.checkpoints.length}</span></div>
+        <div class="score-row"><span>Time Elapsed</span><span>${formatTime(this.levelTime)}</span></div>
+        <div class="score-row total"><span>SCORE</span><span>${this.score} pts</span></div>
+      `;
