@@ -331,3 +331,45 @@
       exit: { x: 860, y: 115, label: "GRID EXIT" },
       segments: [
         { x1: 85, y1: 485, x2: 395, y2: 485, width: 80, slopeDeg: 22, slopeDegB: -16, type: "normal" },
+        { x1: 395, y1: 485, x2: 765, y2: 390, width: 80, slopeDeg: -26, slopeDegB: 22, type: "switchback" },
+        { x1: 765, y1: 390, x2: 480, y2: 270, width: 78, slopeDeg: 24, slopeDegB: -25, type: "switchback" },
+        { x1: 480, y1: 270, x2: 145, y2: 225, width: 78, slopeDeg: -22, slopeDegB: 24, type: "switchback" },
+        { x1: 145, y1: 225, x2: 460, y2: 115, width: 78, slopeDeg: 28, slopeDegB: -20, type: "switchback" },
+        { x1: 460, y1: 115, x2: 860, y2: 115, width: 80, slopeDeg: -20, slopeDegB: 26, type: "normal" }
+      ],
+      checkpoints: [
+        { x: 395, y: 485, radius: 27, moving: false },
+        { x: 765, y: 390, radius: 27, moving: false },
+        { x: 145, y: 225, radius: 27, moving: false },
+        { x: 460, y: 115, radius: 27, moving: false }
+      ],
+      surges: [
+        { id: "s9_1", x: 210, y: 445, w: 88, h: 80, cycle: 5.2, warn: 1.6, active: 1.3, offset: 0.0 },
+        { id: "s9_2", x: 275, y: 205, w: 92, h: 78, cycle: 5.2, warn: 1.6, active: 1.3, offset: 1.7 },
+        { id: "s9_3", x: 635, y: 75, w: 95, h: 80, cycle: 5.2, warn: 1.6, active: 1.3, offset: 3.1 }
+      ],
+      safeZones: [
+        { x: 395, y: 485, radius: 46 },
+        { x: 480, y: 270, radius: 46 },
+        { x: 460, y: 115, radius: 46 }
+      ],
+      rotatingRelays: [],
+      movingPlatforms: [],
+      switches: [
+        { x: 480, y: 270, radius: 25, targetSurgeId: "s9_2", duration: 6.5, label: "SUPPRESS SURGE" }
+      ],
+      relays: []
+    },
+    {
+      id: 10,
+      name: "The Master Inclinometer",
+      subtitle: "Final Exam: Dual loads, rotating & moving relays, bridges, surges, and the 3s shadow.",
+      hint: "Every mechanic combined! Use [E] to calm the Rotating Relay and [SPACE] at the final Relay core!",
+      mechanics: ["All Mechanics", "Dual Loads", "Final Relay"],
+      dualConduit: true,
+      shadowEnabled: true,
+      shadowDelay: 3.0,
+      timeLimit: 165,
+      parTime: 85,
+      baseSpeed: 208,
+      start: { x: 85, y: 485 },
