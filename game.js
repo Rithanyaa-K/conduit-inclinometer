@@ -1031,3 +1031,117 @@
         const alpha = (Math.sin(mp.t) + 1) * 0.5;
         mp.x = mp.x1 + (mp.x2 - mp.x1) * alpha;
         mp.y = mp.y1 + (mp.y2 - mp.y1) * alpha;
+      }
+
+      // Switches & Relays cooldowns
+      for (const sw of this.switches) {
+        if (sw.cooldown > 0) sw.cooldown = Math.max(0, sw.cooldown - dt);
+        if (sw.activeTimer > 0) sw.activeTimer = Math.max(0, sw.activeTimer - dt);
+      }
+      for (const rel of this.relays) {
+        if (rel.cooldown > 0) rel.cooldown = Math.max(0, rel.cooldown - dt);
+        if (rel.activeTimer > 0) rel.activeTimer = Math.max(0, rel.activeTimer - dt);
+      }
+    }
+
+    updatePlayerMovement(dt) {
+      const wasdMove = this.saveData.settings.controls === "wasd";
+      let mx = 0;
+      let my = 0;
+
+      if (this.keys.has("ArrowUp") || this.keys.has("KeyW")) my -= 1;
+      if (this.keys.has("ArrowDown") || this.keys.has("KeyS")) my += 1;
+      if (this.keys.has("ArrowLeft") || (wasdMove && this.keys.has("KeyA"))) mx -= 1;
+      if (this.keys.has("ArrowRight") || (wasdMove && this.keys.has("KeyD"))) mx += 1;
+
+      if (mx !== 0 && my !== 0) {
+        const inv = 1 / Math.SQRT2;
+        mx *= inv;
+        my *= inv;
+      }
+
+      const speed = this.level.baseSpeed;
+      const targetVx = mx * speed;
+      const targetVy = my * speed;
+      const accel = 14;
+      this.player.vx += (targetVx - this.player.vx) * Math.min(1, accel * dt);
+      this.player.vy += (targetVy - this.player.vy) * Math.min(1, accel * dt);
+
+      // Carry player along if standing on a moving platform
+      for (const mp of this.movingPlatforms) {
+        if (
+          Math.abs(this.player.x - mp.x) <= mp.w * 0.52 &&
+          Math.abs(this.player.y - mp.y) <= mp.h * 0.52
+        ) {
+          this.player.x += mp.x - mp.prevX;
+          this.player.y += mp.y - mp.prevY;
+          break;
+        }
+      }
+
+      this.player.x += this.player.vx * dt;
+      this.player.y += this.player.vy * dt;
+
+      if (Math.hypot(this.player.vx, this.player.vy) > 15) {
+        this.player.facing = Math.atan2(this.player.vy, this.player.vx);
+      }
+
+      // Constrain player to walkable track union
+      const trackInfo = this.projectToWalkableTrack(this.player.x, this.player.y);
+      this.player.x = clamp(trackInfo.x, 30, CANVAS_W - 30);
+      this.player.y = clamp(trackInfo.y, 30, CANVAS_H - 30);
+      this.player.onBridgeEdge = trackInfo.onBridgeEdge;
+
+      // Safe zone check
+      this.player.inSafeZone = false;
+      for (const sz of this.level.safeZones) {
+        if (dist(this.player.x, this.player.y, sz.x, sz.y) <= sz.radius - 4) {
+          this.player.inSafeZone = true;
+          break;
+        }
+      }
+    }
+
+    projectToWalkableTrack(px, py) {
+      let bestDist = Infinity;
+      let bestX = px;
+      let bestY = py;
+      let onBridgeEdge = false;
+      let slopeA = 0;
+      let slopeB = 0;
+
+      const considerPoint = (cx, cy, allowedRadius, sA, sB, isBridge = false) => {
+        const d = dist(px, py, cx, cy);
+        const overflow = d - allowedRadius;
+        if (overflow <= 0) {
+          if (d < bestDist || bestDist > 0) {
+            bestDist = Math.min(0, overflow);
+            bestX = px;
+            bestY = py;
+            slopeA = sA;
+            slopeB = sB;
+            onBridgeEdge = isBridge && overflow > -5;
+          }
+        } else if (overflow < bestDist) {
+          bestDist = overflow;
+          const ratio = allowedRadius / (d || 1);
+          bestX = cx + (px - cx) * ratio;
+          bestY = cy + (py - cy) * ratio;
+          slopeA = sA;
+          slopeB = sB;
+          onBridgeEdge = isBridge;
+        }
+      };
+
+      for (const seg of this.level.segments) {
+        const cp = closestPointOnSegment(px, py, seg.x1, seg.y1, seg.x2, seg.y2);
+        const halfW = seg.width * 0.5 - 8;
+        const sA = seg.slopeDeg || 0;
+        const sB = seg.slopeDegB !== undefined ? seg.slopeDegB : -sA * 0.8;
+        considerPoint(cp.x, cp.y, halfW, sA, sB, seg.type === "bridge");
+      }
+
+      for (const sz of this.level.safeZones) {
+        considerPoint(sz.x, sz.y, sz.radius - 6, 0, 0, false);
+      }
+
