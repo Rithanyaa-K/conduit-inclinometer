@@ -1,4 +1,4 @@
-/* CONDUIT INCLINOMETER â€” All 10 Playable Substation Levels */
+/* CONDUIT INCLINOMETER — All 10 Playable Substation Levels */
 (function (global) {
   "use strict";
 
@@ -78,7 +78,7 @@
       id: 3,
       name: "The Double Switchback",
       subtitle: "Master rapid counter-tilts across two connected steep switchbacks.",
-      hint: "Steep slopes (Â±28Â°) push the plumb-bob faster. Press [SPACE] at the Relay node to level the final span.",
+      hint: "Steep slopes (±28°) push the plumb-bob faster. Press [SPACE] at the Relay node to level the final span.",
       mechanics: ["Steep Switchbacks", "Relay Stabilizer"],
       dualConduit: false,
       shadowEnabled: false,
@@ -152,7 +152,7 @@
       id: 5,
       name: "The Plasma Bridge",
       subtitle: "Thread narrow glowing plasma bridges and catch moving checkpoints.",
-      hint: "Narrow bridges offer tighter clearanceâ€”stay centered and hit moving checkpoints while balanced!",
+      hint: "Narrow bridges offer tighter clearance—stay centered and hit moving checkpoints while balanced!",
       mechanics: ["Plasma Bridges", "Moving Checkpoints", "Surges"],
       dualConduit: false,
       shadowEnabled: false,
@@ -272,7 +272,7 @@
       id: 8,
       name: "The Shadow Chase",
       subtitle: "Choose fast steep routes or safer detours while pursued by the 3s shadow.",
-      hint: "The Upper Route is shorter but steeper (Â±30Â°). The Lower Route offers a Safe Zone!",
+      hint: "The Upper Route is shorter but steeper (±30°). The Lower Route offers a Safe Zone!",
       mechanics: ["Alternate Paths", "3s Shadow Chase", "Surges"],
       dualConduit: false,
       shadowEnabled: true,
@@ -373,3 +373,45 @@
       parTime: 85,
       baseSpeed: 208,
       start: { x: 85, y: 485 },
+      exit: { x: 860, y: 98, label: "MASTER RELAY" },
+      segments: [
+        { x1: 85, y1: 485, x2: 310, y2: 485, width: 78, slopeDeg: 24, slopeDegB: -20, type: "normal" },
+        { x1: 310, y1: 485, x2: 590, y2: 385, width: 60, slopeDeg: -28, slopeDegB: 24, type: "bridge" },
+        { x1: 765, y1: 245, x2: 765, y2: 205, width: 76, slopeDeg: 18, slopeDegB: -18, type: "normal" },
+        { x1: 530, y1: 205, x2: 205, y2: 205, width: 76, slopeDeg: 28, slopeDegB: -26, type: "switchback" },
+        { x1: 205, y1: 205, x2: 135, y2: 98, width: 74, slopeDeg: -26, slopeDegB: 24, type: "switchback" },
+        { x1: 135, y1: 98, x2: 860, y2: 98, width: 62, slopeDeg: 26, slopeDegB: -26, type: "bridge" }
+      ],
+      rotatingRelays: [
+        { id: "rr10_1", x: 695, y: 325, radius: 92, maxSlope: 28, speed: 1.05, phase: 0.4 }
+      ],
+      movingPlatforms: [
+        { x1: 720, y1: 205, x2: 545, y2: 205, w: 96, h: 74, speed: 0.78, slopeDeg: -22, slopeDegB: 22 }
+      ],
+      checkpoints: [
+        { x: 310, y: 485, radius: 27, moving: false },
+        { x: 450, y: 435, radius: 26, moving: true, x1: 380, y1: 460, x2: 520, y2: 410, speed: 0.9 },
+        { x: 765, y: 205, radius: 27, moving: false },
+        { x: 205, y: 205, radius: 27, moving: false }
+      ],
+      surges: [
+        { id: "s10_1", x: 165, y: 445, w: 86, h: 80, cycle: 5.0, warn: 1.6, active: 1.3, offset: 0.0 },
+        { id: "s10_2", x: 410, y: 60, w: 96, h: 76, cycle: 4.9, warn: 1.5, active: 1.3, offset: 1.6 }
+      ],
+      safeZones: [
+        { x: 310, y: 485, radius: 46 },
+        { x: 590, y: 385, radius: 45 },
+        { x: 765, y: 205, radius: 45 },
+        { x: 645, y: 98, radius: 46 }
+      ],
+      switches: [
+        { x: 590, y: 385, radius: 26, targetRelayId: "rr10_1", duration: 7.0, label: "CALM ROTARY" }
+      ],
+      relays: [
+        { x: 645, y: 98, radius: 26, effect: "stabilize", duration: 6.5, label: "MASTER BOOST" }
+      ]
+    }
+  ];
+
+  global.CONDUIT_LEVELS = LEVELS;
+})(window);
