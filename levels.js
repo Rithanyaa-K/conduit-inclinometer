@@ -289,3 +289,45 @@
         { x1: 535, y1: 340, x2: 765, y2: 340, width: 52, slopeDeg: -28, type: "alternate" },
         // Lower safe route
         { x1: 335, y1: 480, x2: 765, y2: 480, width: 58, slopeDeg: 18, type: "normal" },
+        { x1: 765, y1: 480, x2: 765, y2: 340, width: 58, slopeDeg: -18, type: "normal" },
+        // Upper chase
+        { x1: 765, y1: 340, x2: 455, y2: 235, width: 56, slopeDeg: -27, type: "switchback" },
+        { x1: 455, y1: 235, x2: 205, y2: 235, width: 56, slopeDeg: 25, type: "switchback" },
+        { x1: 205, y1: 235, x2: 520, y2: 125, width: 56, slopeDeg: -26, type: "switchback" },
+        { x1: 520, y1: 125, x2: 855, y2: 110, width: 58, slopeDeg: 22, type: "normal" }
+      ],
+      checkpoints: [
+        { x: 765, y: 340, radius: 26, moving: false },
+        { x: 205, y: 235, radius: 26, moving: false },
+        { x: 520, y: 125, radius: 26, moving: false }
+      ],
+      surges: [
+        { id: "s8_1", x: 560, y: 235, w: 92, h: 78, cycle: 5.0, warn: 1.5, active: 1.3, offset: 0.2 },
+        { id: "s8_2", x: 655, y: 78, w: 95, h: 76, cycle: 5.0, warn: 1.5, active: 1.3, offset: 2.1 }
+      ],
+      safeZones: [
+        { x: 565, y: 480, radius: 44 },
+        { x: 765, y: 340, radius: 44 },
+        { x: 205, y: 235, radius: 44 }
+      ],
+      rotatingRelays: [],
+      movingPlatforms: [],
+      switches: [],
+      relays: []
+    },
+    {
+      id: 9,
+      name: "The Substation Challenge",
+      subtitle: "Guide dual coordinated loads through a dense substation trench.",
+      hint: "Coordinate both inclinometer lanes across 4 checkpoints, arcing surges, and the 3s shadow!",
+      mechanics: ["Dual Conduit", "Arcing Surges", "3s Shadow"],
+      dualConduit: true,
+      shadowEnabled: true,
+      shadowDelay: 3.0,
+      timeLimit: 145,
+      parTime: 72,
+      baseSpeed: 206,
+      start: { x: 85, y: 485 },
+      exit: { x: 860, y: 115, label: "GRID EXIT" },
+      segments: [
+        { x1: 85, y1: 485, x2: 395, y2: 485, width: 80, slopeDeg: 22, slopeDegB: -16, type: "normal" },
