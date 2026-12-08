@@ -39,3 +39,45 @@
       id: 2,
       name: "The First Voltage Surge",
       subtitle: "Time your crossing between arcing electrical voltage surges.",
+      hint: "Watch for AMBER surge warnings! Pause in safe bays or press [E] at switches to suppress surges.",
+      mechanics: ["Voltage Surges", "Switch Control"],
+      dualConduit: false,
+      shadowEnabled: false,
+      shadowDelay: 3.0,
+      timeLimit: 110,
+      parTime: 45,
+      baseSpeed: 190,
+      start: { x: 95, y: 455 },
+      exit: { x: 845, y: 145, label: "EXIT RELAY" },
+      segments: [
+        { x1: 95, y1: 455, x2: 390, y2: 455, width: 64, slopeDeg: 14, type: "normal" },
+        { x1: 390, y1: 455, x2: 665, y2: 295, width: 62, slopeDeg: -20, type: "switchback" },
+        { x1: 665, y1: 295, x2: 335, y2: 145, width: 62, slopeDeg: 20, type: "switchback" },
+        { x1: 335, y1: 145, x2: 845, y2: 145, width: 64, slopeDeg: -14, type: "normal" }
+      ],
+      checkpoints: [
+        { x: 390, y: 455, radius: 26, moving: false },
+        { x: 335, y: 145, radius: 26, moving: false }
+      ],
+      surges: [
+        { id: "s2_1", x: 205, y: 415, w: 92, h: 80, cycle: 5.4, warn: 1.6, active: 1.4, offset: 0.0 },
+        { id: "s2_2", x: 545, y: 105, w: 104, h: 80, cycle: 5.4, warn: 1.6, active: 1.4, offset: 2.3 }
+      ],
+      safeZones: [
+        { x: 390, y: 455, radius: 44 },
+        { x: 665, y: 295, radius: 42 }
+      ],
+      rotatingRelays: [],
+      movingPlatforms: [],
+      switches: [
+        { x: 455, y: 145, radius: 24, targetSurgeId: "s2_2", duration: 6.5, label: "SUPPRESS SURGE" }
+      ],
+      relays: []
+    },
+    {
+      id: 3,
+      name: "The Double Switchback",
+      subtitle: "Master rapid counter-tilts across two connected steep switchbacks.",
+      hint: "Steep slopes (Â±28Â°) push the plumb-bob faster. Press [SPACE] at the Relay node to level the final span.",
+      mechanics: ["Steep Switchbacks", "Relay Stabilizer"],
+      dualConduit: false,
