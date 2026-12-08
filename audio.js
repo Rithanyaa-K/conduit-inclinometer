@@ -1,4 +1,4 @@
-/* CONDUIT INCLINOMETER â€” Procedural Web Audio Synthesizer */
+/* CONDUIT INCLINOMETER — Procedural Web Audio Synthesizer */
 (function (global) {
   "use strict";
 
@@ -106,3 +106,58 @@
     playSurgeZap() {
       this.playTone(210, 0.18, "sawtooth", 0.11, 95);
       this.playTone(1180, 0.1, "square", 0.06, 320, 0.02);
+    }
+
+    playShadowPing(proximityRatio) {
+      const t = performance.now();
+      const interval = Math.max(240, 820 - proximityRatio * 520);
+      if (t - this.lastShadowPing < interval) return;
+      this.lastShadowPing = t;
+      this.playTone(130 + proximityRatio * 90, 0.12, "sine", 0.06 + proximityRatio * 0.05, 95);
+    }
+
+    playLevelWin() {
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((n, idx) => {
+        this.playTone(n, 0.22, "triangle", 0.12, null, idx * 0.09);
+      });
+    }
+
+    playVictoryFanfare() {
+      const notes = [523.25, 659.25, 783.99, 1046.5, 987.77, 1046.5, 1318.5];
+      notes.forEach((n, idx) => {
+        this.playTone(n, 0.28, "triangle", 0.13, null, idx * 0.11);
+      });
+    }
+
+    playGameOver() {
+      this.playTone(300, 0.22, "sawtooth", 0.11, 220);
+      this.playTone(220, 0.28, "sawtooth", 0.11, 140, 0.2);
+      this.playTone(140, 0.45, "triangle", 0.12, 70, 0.42);
+    }
+
+    startMusic() {
+      if (!this.soundEnabled || !this.musicEnabled || this.musicTimer) return;
+      const bassPattern = [110, 110, 130.81, 146.83, 110, 110, 164.81, 146.83];
+      this.musicTimer = global.setInterval(() => {
+        if (!this.soundEnabled || !this.musicEnabled) return;
+        if (!this.ctx || this.ctx.state !== "running") return;
+        const freq = bassPattern[this.musicStep % bassPattern.length];
+        this.playTone(freq, 0.24, "sine", 0.028);
+        if (this.musicStep % 4 === 0) {
+          this.playTone(freq * 2, 0.14, "triangle", 0.016);
+        }
+        this.musicStep++;
+      }, 340);
+    }
+
+    stopMusic() {
+      if (this.musicTimer) {
+        global.clearInterval(this.musicTimer);
+        this.musicTimer = null;
+      }
+    }
+  }
+
+  global.SoundEngine = SoundEngine;
+})(window);
