@@ -248,3 +248,44 @@
         { id: "rr7_2", x: 610, y: 165, radius: 88, maxSlope: 30, speed: 1.15, phase: 1.4 }
       ],
       movingPlatforms: [
+        { x1: 565, y1: 342, x2: 750, y2: 248, w: 92, h: 62, speed: 0.72, slopeDeg: -18 }
+      ],
+      checkpoints: [
+        { x: 545, y: 352, radius: 25, moving: false },
+        { x: 775, y: 235, radius: 25, moving: false },
+        { x: 245, y: 135, radius: 25, moving: false }
+      ],
+      surges: [
+        { id: "s7_1", x: 350, y: 95, w: 90, h: 80, cycle: 5.2, warn: 1.6, active: 1.3, offset: 0.4 }
+      ],
+      safeZones: [
+        { x: 265, y: 465, radius: 42 },
+        { x: 545, y: 352, radius: 44 },
+        { x: 775, y: 235, radius: 45 }
+      ],
+      switches: [
+        { x: 775, y: 235, radius: 25, targetRelayId: "rr7_2", duration: 6.5, label: "LOCK ROTATION" }
+      ],
+      relays: []
+    },
+    {
+      id: 8,
+      name: "The Shadow Chase",
+      subtitle: "Choose fast steep routes or safer detours while pursued by the 3s shadow.",
+      hint: "The Upper Route is shorter but steeper (Â±30Â°). The Lower Route offers a Safe Zone!",
+      mechanics: ["Alternate Paths", "3s Shadow Chase", "Surges"],
+      dualConduit: false,
+      shadowEnabled: true,
+      shadowDelay: 3.0,
+      timeLimit: 115,
+      parTime: 52,
+      baseSpeed: 214,
+      start: { x: 95, y: 480 },
+      exit: { x: 855, y: 110, label: "EXIT RELAY" },
+      segments: [
+        { x1: 95, y1: 480, x2: 335, y2: 480, width: 60, slopeDeg: 22, type: "normal" },
+        // Upper fast route
+        { x1: 335, y1: 480, x2: 535, y2: 340, width: 50, slopeDeg: 30, type: "alternate" },
+        { x1: 535, y1: 340, x2: 765, y2: 340, width: 52, slopeDeg: -28, type: "alternate" },
+        // Lower safe route
+        { x1: 335, y1: 480, x2: 765, y2: 480, width: 58, slopeDeg: 18, type: "normal" },
