@@ -686,3 +686,118 @@
 
       this.maxLives = this.saveData.settings.cores || 3;
       this.lives = this.maxLives;
+      this.mistakes = 0;
+      this.score = 0;
+      this.balanceScoreAcc = 0;
+      this.levelTime = 0;
+      this.timeRemaining = template.timeLimit;
+      this.stabilizeTimer = 0;
+
+      this.spawnPoint = { x: template.start.x, y: template.start.y };
+      this.player.x = template.start.x;
+      this.player.y = template.start.y;
+      this.player.vx = 0;
+      this.player.vy = 0;
+      this.player.facing = 0;
+      this.player.invulnTimer = 1.0;
+      this.player.inSafeZone = false;
+      this.player.onBridgeEdge = false;
+
+      this.activeLane = 0;
+      this.loads = [
+        { trimAngle: 0, bobAngle: 0, bobVel: 0, stability: 100, slope: 0 },
+        { trimAngle: 0, bobAngle: 0, bobVel: 0, stability: 100, slope: 0 }
+      ];
+
+      this.checkpoints = template.checkpoints.map((cp, idx) => ({
+        ...cp,
+        index: idx,
+        reached: false,
+        phase: idx * 1.1
+      }));
+
+      this.surges = template.surges.map((s) => ({
+        ...s,
+        state: "SAFE", // SAFE | WARN | ACTIVE | SUPPRESSED
+        suppressedTimer: 0,
+        lastWarnBeep: -1
+      }));
+
+      this.switches = template.switches.map((sw) => ({
+        ...sw,
+        cooldown: 0,
+        activeTimer: 0
+      }));
+
+      this.relays = template.relays.map((rel) => ({
+        ...rel,
+        cooldown: 0,
+        activeTimer: 0
+      }));
+
+      this.rotatingRelays = template.rotatingRelays.map((rr) => ({
+        ...rr,
+        angle: rr.phase || 0,
+        currentSlope: 0,
+        lockedTimer: 0
+      }));
+
+      this.movingPlatforms = template.movingPlatforms.map((mp, idx) => ({
+        ...mp,
+        x: mp.x1,
+        y: mp.y1,
+        prevX: mp.x1,
+        prevY: mp.y1,
+        t: idx * 0.7
+      }));
+
+      // Reset 3-second trailing shadow cleanly
+      this.resetShadowTracking();
+
+      this.particles = [];
+      this.floatingAlerts = [];
+      this.shakeTimer = 0;
+
+      // Configure Dual Conduit HUD visibility
+      const isDual = !!template.dualConduit;
+      this.dom.gaugeCardB.classList.toggle("hidden", !isDual);
+      this.dom.missionCard.classList.toggle("hidden", isDual);
+      this.dom.btnSwitchLane.classList.toggle("hidden", !isDual);
+      this.dom.gaugeTitleA.textContent = isDual ? "INCLINOMETER A (CYAN)" : "INCLINOMETER";
+      this.dom.missionTag.textContent = template.mechanics[0].toUpperCase();
+      this.dom.missionText.textContent = template.hint;
+
+      this.dom.levelBannerTitle.textContent = `LVL ${template.id}: ${template.name.toUpperCase()}`;
+      this.dom.levelBannerSub.textContent = template.hint;
+
+      this.syncTrimSlider();
+      this.buildCheckpointDots();
+      this.updateHUD();
+      this.setState(STATES.PLAYING);
+    }
+
+    resetShadowTracking() {
+      this.shadowClock = 0;
+      this.pathHistory = [{ t: 0, x: this.player.x, y: this.player.y }];
+      this.shadowPos = null;
+      this.shadowActive = false;
+      this.shadowDistance = 999;
+    }
+
+    buildCheckpointDots() {
+      this.dom.hudCheckpointDots.innerHTML = "";
+      this.checkpoints.forEach(() => {
+        const dot = document.createElement("span");
+        dot.className = "cp-dot";
+        this.dom.hudCheckpointDots.appendChild(dot);
+      });
+    }
+
+    syncTrimSlider() {
+      const val = Math.round(this.loads[this.activeLane].trimAngle);
+      this.dom.trimSlider.value = String(val);
+      this.dom.trimValue.textContent = `${val > 0 ? "+" : ""}${val}Â°`;
+      this.dom.gaugeCardA.classList.toggle("active-lane", this.activeLane === 0);
+      this.dom.gaugeCardB.classList.toggle("active-lane", this.activeLane === 1);
+    }
+
