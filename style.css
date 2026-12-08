@@ -1,4 +1,4 @@
-/* CONDUIT INCLINOMETER â€” Futuristic 2D Substation Arcade Styles */
+/* CONDUIT INCLINOMETER — Futuristic 2D Substation Arcade Styles */
 :root {
   --bg-deep: #050912;
   --bg-panel: rgba(10, 18, 34, 0.92);
@@ -833,3 +833,171 @@ body {
   background: #0b1426;
   border: 1px solid rgba(255, 255, 255, 0.14);
   margin-bottom: 5px;
+}
+
+.meter-danger { flex: 14; background: rgba(255, 51, 102, 0.45); }
+.meter-warn { flex: 15; background: rgba(255, 183, 3, 0.38); }
+.meter-safe { flex: 42; background: rgba(0, 245, 155, 0.32); }
+
+.meter-needle {
+  position: absolute;
+  top: -1px;
+  bottom: -1px;
+  width: 4px;
+  background: #ffffff;
+  box-shadow: 0 0 8px #ffffff, 0 0 14px var(--cyan);
+  transform: translateX(-50%);
+  border-radius: 2px;
+  transition: left 0.04s linear;
+}
+
+.stability-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.stab-label {
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+.stab-bar-bg {
+  flex: 1;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.09);
+  overflow: hidden;
+}
+
+.stab-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--green), var(--cyan));
+  transition: width 0.08s linear;
+}
+
+.stab-pct {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  min-width: 34px;
+  text-align: right;
+}
+
+/* Control Deck */
+.control-deck {
+  flex: 1.35;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  align-items: center;
+}
+
+.trim-controls {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.trim-readout {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(6, 13, 26, 0.85);
+  border: 1px solid rgba(0, 240, 255, 0.25);
+  border-radius: 7px;
+  padding: 3px 9px;
+}
+
+.trim-label {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+#trimSlider {
+  flex: 1;
+  accent-color: var(--cyan);
+  cursor: pointer;
+}
+
+.trim-deg {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--amber);
+  min-width: 36px;
+  text-align: right;
+}
+
+.action-controls {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.deck-btn {
+  background: rgba(17, 34, 62, 0.94);
+  color: var(--text-main);
+  border: 1px solid rgba(0, 240, 255, 0.35);
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+
+.deck-btn:hover,
+.deck-btn.active {
+  background: rgba(0, 240, 255, 0.22);
+  border-color: var(--cyan);
+  color: #fff;
+}
+
+.deck-btn.lane-btn {
+  border-color: rgba(255, 183, 3, 0.55);
+  color: var(--amber);
+}
+
+.deck-btn.switch-btn.ready,
+.deck-btn.relay-btn.ready {
+  border-color: var(--amber);
+  background: rgba(255, 183, 3, 0.22);
+  color: #fff;
+  box-shadow: 0 0 10px rgba(255, 183, 3, 0.4);
+}
+
+.mission-card {
+  cursor: default;
+}
+
+.mission-text {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  line-height: 1.32;
+}
+
+@media (max-width: 900px) {
+  .hud-bar {
+    flex-wrap: wrap;
+    padding: 6px 10px;
+  }
+  .level-grid,
+  .instructions-grid {
+    grid-template-columns: 1fr;
+  }
+  .hud-bottom {
+    flex-direction: column;
+  }
+  .inclinometer-card {
+    max-width: 100%;
+    width: 100%;
+  }
+}
