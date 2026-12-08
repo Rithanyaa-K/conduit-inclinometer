@@ -248,3 +248,65 @@
             <div class="modal-kicker accent-green">RELAY SYNCHRONIZED</div>
             <h2 id="winTitle">LEVEL COMPLETE!</h2>
             <div id="winScoreBreakdown" class="score-breakdown"></div>
+            <div class="modal-stack-btns">
+              <button id="btnNextLevel" class="arcade-btn btn-play" type="button">â–¶ NEXT LEVEL</button>
+              <button id="btnWinReplay" class="arcade-btn" type="button">â†» REPLAY LEVEL</button>
+              <button id="btnWinMenu" class="arcade-btn" type="button">âŒ‚ MAIN MENU</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- GAME OVER OVERLAY -->
+        <section id="loseOverlay" class="overlay modal-overlay hidden">
+          <div class="modal-card narrow-modal lose-card">
+            <div class="modal-kicker accent-red">CONDUIT FAULT</div>
+            <h2>GAME OVER</h2>
+            <p id="loseReason" class="modal-sub">Load stability compromised.</p>
+            <div id="loseStats" class="score-breakdown"></div>
+            <div class="modal-stack-btns">
+              <button id="btnRetryLevel" class="arcade-btn btn-play" type="button">â†» RETRY LEVEL (R)</button>
+              <button id="btnLoseLevels" class="arcade-btn" type="button">âŠž LEVEL SELECT</button>
+              <button id="btnLoseMenu" class="arcade-btn" type="button">âŒ‚ MAIN MENU</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- FINAL VICTORY OVERLAY (LEVEL 10 COMPLETE) -->
+        <section id="victoryOverlay" class="overlay modal-overlay hidden">
+          <div class="modal-card victory-card">
+            <div class="modal-kicker accent-amber">ALL 10 SUBSTATION TRENCHES STABILIZED</div>
+            <h2 class="victory-title">MASTER INCLINOMETER COMPLETE!</h2>
+            <p class="modal-sub">
+              You navigated every steep switchback, balanced dual plasma loads, weathered arcing voltage surges,
+              and outran the 3-second trailing shadow across the entire substation grid!
+            </p>
+            <div id="victoryStats" class="score-breakdown"></div>
+            <div class="modal-stack-btns horizontal">
+              <button id="btnVictoryLevels" class="arcade-btn btn-play" type="button">âŠž REPLAY ANY LEVEL</button>
+              <button id="btnVictoryMenu" class="arcade-btn" type="button">âŒ‚ MAIN MENU</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Bottom Interactive Inclinometer & Arcade Control Deck -->
+    <footer id="hudBottom" class="hud-bar hud-bottom hidden" aria-label="Inclinometer Controls">
+      <!-- Primary Inclinometer Gauge (Lane A / Single) -->
+      <div id="gaugeCardA" class="inclinometer-card active-lane" title="Click to select Lane A">
+        <div class="gauge-header">
+          <span id="gaugeTitleA" class="gauge-title">INCLINOMETER A</span>
+          <span id="bobAngleA" class="gauge-angle">0.0Â°</span>
+        </div>
+        <div class="balance-meter-track">
+          <div class="meter-danger left"></div>
+          <div class="meter-warn left"></div>
+          <div class="meter-safe"></div>
+          <div class="meter-warn right"></div>
+          <div class="meter-danger right"></div>
+          <div id="bobNeedleA" class="meter-needle" style="left: 50%"></div>
+        </div>
+        <div class="stability-row">
+          <span class="stab-label">STABILITY</span>
+          <div class="stab-bar-bg">
+            <div id="stabFillA" class="stab-bar-fill" style="width: 100%"></div>
