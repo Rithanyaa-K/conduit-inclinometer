@@ -1145,3 +1145,118 @@
         considerPoint(sz.x, sz.y, sz.radius - 6, 0, 0, false);
       }
 
+      for (const rr of this.rotatingRelays) {
+        considerPoint(rr.x, rr.y, rr.radius - 8, rr.currentSlope, -rr.currentSlope * 0.85, false);
+      }
+
+      for (const mp of this.movingPlatforms) {
+        const halfW = mp.w * 0.5 - 6;
+        const halfH = mp.h * 0.5 - 6;
+        const clampedX = clamp(px, mp.x - halfW, mp.x + halfW);
+        const clampedY = clamp(py, mp.y - halfH, mp.y + halfH);
+        const d = dist(px, py, clampedX, clampedY);
+        const sA = mp.slopeDeg || 0;
+        const sB = mp.slopeDegB !== undefined ? mp.slopeDegB : -sA;
+        if (d <= 0 && bestDist > 0) {
+          bestDist = 0;
+          bestX = px;
+          bestY = py;
+          slopeA = sA;
+          slopeB = sB;
+          onBridgeEdge = false;
+        } else if (d < bestDist) {
+          bestDist = d;
+          bestX = clampedX;
+          bestY = clampedY;
+          slopeA = sA;
+          slopeB = sB;
+          onBridgeEdge = false;
+        }
+      }
+
+      this.loads[0].slope = slopeA;
+      this.loads[1].slope = slopeB;
+
+      return { x: bestX, y: bestY, onBridgeEdge };
+    }
+
+    updateBalancePhysics(dt) {
+      const wasdMove = this.saveData.settings.controls === "wasd";
+      let tiltDir = this.tiltButtonHeld;
+
+      if (!wasdMove) {
+        if (this.keys.has("KeyA")) tiltDir -= 1;
+        if (this.keys.has("KeyD")) tiltDir += 1;
+      } else {
+        if (this.keys.has("ArrowLeft")) tiltDir -= 1;
+        if (this.keys.has("ArrowRight")) tiltDir += 1;
+      }
+      tiltDir = clamp(tiltDir, -1, 1);
+
+      const activeLoad = this.loads[this.activeLane];
+      if (tiltDir !== 0) {
+        activeLoad.trimAngle = clamp(activeLoad.trimAngle + tiltDir * 52 * dt, -35, 35);
+        this.sound.playTiltTick();
+        this.syncTrimSlider();
+      }
+
+      const laneCount = this.level.dualConduit ? 2 : 1;
+      const inertia = clamp(this.player.vx * 0.022 + this.player.vy * 0.015, -5.5, 5.5);
+      const bridgeJitter = this.player.onBridgeEdge ? Math.sin(this.globalTime * 22) * 3.5 : 0;
+
+      let bothSafe = true;
+      for (let i = 0; i < laneCount; i++) {
+        const load = this.loads[i];
+        let effectiveSlope = load.slope;
+        if (this.stabilizeTimer > 0) effectiveSlope *= 0.15;
+        if (this.player.inSafeZone) effectiveSlope *= 0.25;
+
+        // Slight assistance on inactive dual lane so single-player alternating feels fair
+        const slopeFactor = i === this.activeLane ? 1.0 : 0.72;
+        const targetBob = effectiveSlope * slopeFactor + inertia + bridgeJitter - load.trimAngle;
+
+        load.bobVel += (targetBob - load.bobAngle) * 14 * dt;
+        load.bobVel *= Math.exp(-5.6 * dt);
+        load.bobAngle += load.bobVel * dt;
+
+        const absBob = Math.abs(load.bobAngle);
+        if (absBob <= 22) {
+          load.stability = Math.min(100, load.stability + 26 * dt);
+        } else if (absBob <= 36) {
+          bothSafe = false;
+          if (absBob > 28) {
+            load.stability = Math.max(0, load.stability - 7 * dt);
+          }
+          this.sound.playBalanceWarn();
+        } else {
+          bothSafe = false;
+          load.stability = Math.max(0, load.stability - 54 * dt);
+          this.sound.playBalanceWarn();
+        }
+
+        if (absBob >= 47 || load.stability <= 0) {
+          this.handleHazardHit(`Load ${i === 0 ? "A" : "B"} tipped past the safety threshold!`);
+          return;
+        }
+      }
+
+      // Reward steady balance while moving
+      if (bothSafe && Math.hypot(this.player.vx, this.player.vy) > 35) {
+        this.balanceScoreAcc += 28 * dt;
+        if (this.balanceScoreAcc >= 1) {
+          const pts = Math.floor(this.balanceScoreAcc);
+          this.score += pts;
+          this.balanceScoreAcc -= pts;
+        }
+      }
+    }
+
+    updateSurges(dt) {
+      for (const s of this.surges) {
+        if (s.suppressedTimer > 0) {
+          s.suppressedTimer = Math.max(0, s.suppressedTimer - dt);
+          s.state = "SUPPRESSED";
+          continue;
+        }
+
+        const t = (this.levelTime + (s.offset || 0)) % s.cycle;
