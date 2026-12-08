@@ -1260,3 +1260,118 @@
         }
 
         const t = (this.levelTime + (s.offset || 0)) % s.cycle;
+        const safeDur = Math.max(0.5, s.cycle - s.warn - s.active);
+        if (t < safeDur) {
+          s.state = "SAFE";
+        } else if (t < safeDur + s.warn) {
+          if (s.state !== "WARN") {
+            this.sound.playSurgeWarn();
+          }
+          s.state = "WARN";
+        } else {
+          if (s.state !== "ACTIVE") {
+            this.sound.playSurgeZap();
+          }
+          s.state = "ACTIVE";
+        }
+
+        if (s.state === "ACTIVE" && this.player.invulnTimer <= 0 && !this.player.inSafeZone) {
+          if (
+            this.player.x + 10 > s.x &&
+            this.player.x - 10 < s.x + s.w &&
+            this.player.y + 10 > s.y &&
+            this.player.y - 10 < s.y + s.h
+          ) {
+            this.handleHazardHit("Struck by an active high-voltage surge!");
+            return;
+          }
+        }
+      }
+    }
+
+    updateShadow(dt) {
+      if (!this.level.shadowEnabled) {
+        this.shadowActive = false;
+        this.shadowPos = null;
+        return;
+      }
+
+      this.shadowClock += dt;
+      this.pathHistory.push({
+        t: this.shadowClock,
+        x: this.player.x,
+        y: this.player.y
+      });
+
+      if (this.shadowClock < SHADOW_DELAY) {
+        this.shadowActive = false;
+        this.shadowPos = { x: this.spawnPoint.x, y: this.spawnPoint.y };
+        this.shadowDistance = dist(this.player.x, this.player.y, this.spawnPoint.x, this.spawnPoint.y);
+        return;
+      }
+
+      this.shadowActive = true;
+      const targetTime = this.shadowClock - SHADOW_DELAY;
+
+      // Trim outdated samples older than targetTime - 0.5s
+      while (this.pathHistory.length > 2 && this.pathHistory[1].t <= targetTime) {
+        this.pathHistory.shift();
+      }
+
+      let sx = this.pathHistory[0].x;
+      let sy = this.pathHistory[0].y;
+      if (this.pathHistory.length >= 2) {
+        const p0 = this.pathHistory[0];
+        const p1 = this.pathHistory[1];
+        const span = Math.max(0.0001, p1.t - p0.t);
+        const alpha = clamp((targetTime - p0.t) / span, 0, 1);
+        sx = p0.x + (p1.x - p0.x) * alpha;
+        sy = p0.y + (p1.y - p0.y) * alpha;
+      }
+
+      this.shadowPos = { x: sx, y: sy };
+      this.shadowDistance = dist(this.player.x, this.player.y, sx, sy);
+
+      if (this.shadowDistance < 130 && !this.player.inSafeZone) {
+        this.sound.playShadowPing(clamp(1 - this.shadowDistance / 130, 0, 1));
+      }
+
+      if (
+        this.shadowDistance < 21 &&
+        !this.player.inSafeZone &&
+        this.player.invulnTimer <= 0
+      ) {
+        this.handleHazardHit("Caught by the 3-second trailing shadow hazard!");
+      }
+    }
+
+    updateObjectives(dt) {
+      // Checkpoints
+      for (const cp of this.checkpoints) {
+        if (!cp.reached && dist(this.player.x, this.player.y, cp.x, cp.y) <= cp.radius + 14) {
+          const balancedA = Math.abs(this.loads[0].bobAngle) <= 34;
+          const balancedB = !this.level.dualConduit || Math.abs(this.loads[1].bobAngle) <= 34;
+          if (balancedA && balancedB) {
+            cp.reached = true;
+            this.spawnPoint = { x: cp.x, y: cp.y };
+            this.score += 250;
+            this.sound.playCheckpoint();
+            this.emitBurst(cp.x, cp.y, "#00f59b", 20);
+            this.spawnAlert(cp.x, cp.y - 26, "CHECKPOINT +250", "#00f59b");
+          } else {
+            this.spawnAlert(cp.x, cp.y - 26, "BALANCE TO LOCK CP!", "#ffb703");
+          }
+        }
+      }
+
+      // Contextual action prompt
+      let promptText = "";
+      for (const sw of this.switches) {
+        if (sw.cooldown <= 0 && dist(this.player.x, this.player.y, sw.x, sw.y) <= sw.radius + 34) {
+          promptText = `[E] ${sw.label}`;
+          break;
+        }
+      }
+      if (!promptText) {
+        for (const rel of this.relays) {
+          if (rel.cooldown <= 0 && dist(this.player.x, this.player.y, rel.x, rel.y) <= rel.radius + 32) {
