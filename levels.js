@@ -123,3 +123,44 @@
       timeLimit: 120,
       parTime: 48,
       baseSpeed: 202,
+      start: { x: 95, y: 470 },
+      exit: { x: 850, y: 115, label: "EXIT RELAY" },
+      segments: [
+        { x1: 95, y1: 470, x2: 460, y2: 470, width: 62, slopeDeg: 18, type: "normal" },
+        { x1: 460, y1: 470, x2: 785, y2: 335, width: 60, slopeDeg: -24, type: "switchback" },
+        { x1: 785, y1: 335, x2: 430, y2: 220, width: 60, slopeDeg: 24, type: "switchback" },
+        { x1: 430, y1: 220, x2: 145, y2: 135, width: 60, slopeDeg: -22, type: "switchback" },
+        { x1: 145, y1: 135, x2: 850, y2: 115, width: 62, slopeDeg: 18, type: "normal" }
+      ],
+      checkpoints: [
+        { x: 460, y: 470, radius: 25, moving: false },
+        { x: 430, y: 220, radius: 25, moving: false },
+        { x: 145, y: 135, radius: 25, moving: false }
+      ],
+      surges: [],
+      safeZones: [
+        { x: 460, y: 470, radius: 45 },
+        { x: 430, y: 220, radius: 45 },
+        { x: 525, y: 124, radius: 44 }
+      ],
+      rotatingRelays: [],
+      movingPlatforms: [],
+      switches: [],
+      relays: []
+    },
+    {
+      id: 5,
+      name: "The Plasma Bridge",
+      subtitle: "Thread narrow glowing plasma bridges and catch moving checkpoints.",
+      hint: "Narrow bridges offer tighter clearanceâ€”stay centered and hit moving checkpoints while balanced!",
+      mechanics: ["Plasma Bridges", "Moving Checkpoints", "Surges"],
+      dualConduit: false,
+      shadowEnabled: false,
+      shadowDelay: 3.0,
+      timeLimit: 125,
+      parTime: 55,
+      baseSpeed: 196,
+      start: { x: 90, y: 460 },
+      exit: { x: 855, y: 130, label: "EXIT RELAY" },
+      segments: [
+        { x1: 90, y1: 460, x2: 255, y2: 460, width: 64, slopeDeg: 12, type: "normal" },
