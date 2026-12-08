@@ -1,4 +1,4 @@
-/* CONDUIT INCLINOMETER â€” Complete 2D Arcade Engine (10 Levels / 20 Phases) */
+/* CONDUIT INCLINOMETER — Complete 2D Arcade Engine (10 Levels / 20 Phases) */
 (function (global) {
   "use strict";
 
@@ -541,8 +541,8 @@
 
     updateSoundButtons() {
       const on = this.saveData.settings.sound;
-      this.dom.btnMenuSound.querySelector("span").textContent = on ? "ðŸ”Š SOUND: ON" : "ðŸ”‡ SOUND: OFF";
-      this.dom.btnHudSound.textContent = on ? "ðŸ”Š SOUND" : "ðŸ”‡ MUTED";
+      this.dom.btnMenuSound.querySelector("span").textContent = on ? "🔊 SOUND: ON" : "🔇 SOUND: OFF";
+      this.dom.btnHudSound.textContent = on ? "🔊 SOUND" : "🔇 MUTED";
     }
 
     refreshMenuUI() {
@@ -576,7 +576,7 @@
         if (record) card.classList.add("completed");
 
         const badgeClass = record ? "done" : isUnlocked ? "" : "locked";
-        const badgeText = record ? "âœ“ CLEARED" : isUnlocked ? "READY" : "ðŸ”’ LOCKED";
+        const badgeText = record ? "✓ CLEARED" : isUnlocked ? "READY" : "🔒 LOCKED";
         const bestText = record ? `BEST: ${record.bestScore} pts` : "NO RECORD";
 
         card.innerHTML = `
@@ -587,7 +587,7 @@
           <div class="level-name">${lvl.name}</div>
           <div class="level-desc">${lvl.subtitle}</div>
           <div class="level-meta">
-            <span>${lvl.mechanics.join(" â€¢ ")}</span>
+            <span>${lvl.mechanics.join(" • ")}</span>
             <span>${bestText}</span>
           </div>
         `;
@@ -796,7 +796,7 @@
     syncTrimSlider() {
       const val = Math.round(this.loads[this.activeLane].trimAngle);
       this.dom.trimSlider.value = String(val);
-      this.dom.trimValue.textContent = `${val > 0 ? "+" : ""}${val}Â°`;
+      this.dom.trimValue.textContent = `${val > 0 ? "+" : ""}${val}°`;
       this.dom.gaugeCardA.classList.toggle("active-lane", this.activeLane === 0);
       this.dom.gaugeCardB.classList.toggle("active-lane", this.activeLane === 1);
     }
@@ -1485,7 +1485,7 @@
       this.dom.loseReason.textContent = reason;
       const cpDone = this.checkpoints.filter((c) => c.reached).length;
       this.dom.loseStats.innerHTML = `
-        <div class="score-row"><span>Level</span><span>${this.level.id} â€” ${this.level.name}</span></div>
+        <div class="score-row"><span>Level</span><span>${this.level.id} — ${this.level.name}</span></div>
         <div class="score-row"><span>Checkpoints</span><span>${cpDone} / ${this.checkpoints.length}</span></div>
         <div class="score-row"><span>Time Elapsed</span><span>${formatTime(this.levelTime)}</span></div>
         <div class="score-row total"><span>SCORE</span><span>${this.score} pts</span></div>
@@ -1564,7 +1564,7 @@
     updateGaugeDOM(load, cardEl, angleEl, needleEl, fillEl, pctEl) {
       const ang = load.bobAngle;
       const abs = Math.abs(ang);
-      angleEl.textContent = `${ang >= 0 ? "+" : ""}${ang.toFixed(1)}Â°`;
+      angleEl.textContent = `${ang >= 0 ? "+" : ""}${ang.toFixed(1)}°`;
       const pctPos = clamp(50 + (ang / 48) * 50, 2, 98);
       needleEl.style.left = `${pctPos}%`;
 
@@ -1734,8 +1734,8 @@
           ctx.textAlign = "center";
           ctx.fillStyle = "rgba(232, 244, 255, 0.78)";
           const label = isDual
-            ? `A:${seg.slopeDeg > 0 ? "+" : ""}${seg.slopeDeg}Â° B:${seg.slopeDegB > 0 ? "+" : ""}${seg.slopeDegB}Â°`
-            : `${seg.slopeDeg > 0 ? "â–¶ +" : "â—€ "}${seg.slopeDeg}Â°`;
+            ? `A:${seg.slopeDeg > 0 ? "+" : ""}${seg.slopeDeg}° B:${seg.slopeDegB > 0 ? "+" : ""}${seg.slopeDegB}°`
+            : `${seg.slopeDeg > 0 ? "▶ +" : "◀ "}${seg.slopeDeg}°`;
           ctx.fillText(label, mx, my - seg.width * 0.5 - 6);
           ctx.restore();
         }
@@ -1822,7 +1822,7 @@
         ctx.fillText(
           rr.lockedTimer > 0
             ? `LOCKED (${rr.lockedTimer.toFixed(1)}s)`
-            : `ROTARY ${rr.currentSlope >= 0 ? "+" : ""}${Math.round(rr.currentSlope)}Â°`,
+            : `ROTARY ${rr.currentSlope >= 0 ? "+" : ""}${Math.round(rr.currentSlope)}°`,
           rr.x,
           rr.y - rr.radius - 6
         );
@@ -1888,7 +1888,7 @@
           ctx.fillStyle = "#ffb703";
           ctx.font = "bold 10px Consolas, monospace";
           ctx.textAlign = "center";
-          ctx.fillText("âš¡ SURGE WARN", s.x + s.w / 2, s.y - 5);
+          ctx.fillText("⚡ SURGE WARN", s.x + s.w / 2, s.y - 5);
         } else if (s.state === "ACTIVE") {
           ctx.fillStyle = "rgba(255, 51, 102, 0.34)";
           ctx.strokeStyle = "#ff3366";
@@ -1914,7 +1914,7 @@
           ctx.fillStyle = "#ff85a3";
           ctx.font = "bold 10px Consolas, monospace";
           ctx.textAlign = "center";
-          ctx.fillText("âš¡ HIGH VOLTAGE", s.x + s.w / 2, s.y - 5);
+          ctx.fillText("⚡ HIGH VOLTAGE", s.x + s.w / 2, s.y - 5);
         }
         ctx.restore();
       }
@@ -1970,7 +1970,7 @@
         ctx.font = "bold 10px Consolas, monospace";
         ctx.textAlign = "center";
         ctx.fillStyle = cp.reached ? "#00f59b" : "#e8f4ff";
-        ctx.fillText(cp.reached ? "âœ“ CP" : `CP ${cp.index + 1}`, cp.x, cp.y + 4);
+        ctx.fillText(cp.reached ? "✓ CP" : `CP ${cp.index + 1}`, cp.x, cp.y + 4);
         ctx.restore();
       }
 
@@ -2064,3 +2064,118 @@
       }
       ctx.restore();
     }
+
+    drawPlayerRig(ctx) {
+      const p = this.player;
+      if (p.invulnTimer > 0 && Math.floor(this.globalTime * 14) % 2 === 0) {
+        ctx.save();
+        ctx.globalAlpha = 0.55;
+      } else {
+        ctx.save();
+      }
+
+      if (this.level.dualConduit) {
+        // Dual Conduit Twin-Carrier Straddle Rig
+        const offset = 16;
+        const perpX = -Math.sin(p.facing) * offset;
+        const perpY = Math.cos(p.facing) * offset;
+
+        // Energy tether beam
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(p.x + perpX, p.y + perpY);
+        ctx.lineTo(p.x - perpX, p.y - perpY);
+        ctx.stroke();
+
+        this.drawSingleInclinometerPod(ctx, p.x + perpX, p.y + perpY, this.loads[0], "#00f0ff", this.activeLane === 0);
+        this.drawSingleInclinometerPod(ctx, p.x - perpX, p.y - perpY, this.loads[1], "#ffb703", this.activeLane === 1);
+      } else {
+        this.drawSingleInclinometerPod(ctx, p.x, p.y, this.loads[0], "#00f0ff", true);
+      }
+
+      // Shield halo inside safe zones
+      if (p.inSafeZone) {
+        ctx.strokeStyle = "rgba(0, 245, 155, 0.75)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 24, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
+    drawSingleInclinometerPod(ctx, x, y, load, accentColor, isActive) {
+      ctx.save();
+      ctx.translate(x, y);
+
+      const abs = Math.abs(load.bobAngle);
+      const ringColor = abs > 36 ? "#ff3366" : abs > 22 ? "#ffb703" : accentColor;
+
+      // Chassis ring
+      ctx.fillStyle = "#0e223d";
+      ctx.strokeStyle = ringColor;
+      ctx.lineWidth = isActive ? 3 : 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, 14, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Inclinometer trim crossbar
+      ctx.save();
+      ctx.rotate((load.trimAngle * Math.PI) / 180);
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.6)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-11, 0);
+      ctx.lineTo(11, 0);
+      ctx.stroke();
+      ctx.restore();
+
+      // Hanging Plumb-Bob indicator needle
+      const bobRad = (load.bobAngle * Math.PI) / 180;
+      const bx = Math.sin(bobRad) * 12;
+      const by = Math.cos(bobRad) * 12;
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(bx, by);
+      ctx.stroke();
+
+      ctx.fillStyle = ringColor;
+      ctx.beginPath();
+      ctx.arc(bx, by, 4, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    drawParticlesAndAlerts(ctx) {
+      for (const pt of this.particles) {
+        ctx.save();
+        ctx.globalAlpha = clamp(pt.life / pt.maxLife, 0, 1);
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      for (const al of this.floatingAlerts) {
+        ctx.save();
+        ctx.globalAlpha = clamp(al.life / al.maxLife, 0, 1);
+        ctx.font = "bold 12px Consolas, monospace";
+        ctx.textAlign = "center";
+        ctx.fillStyle = al.color;
+        ctx.fillText(al.text, al.x, al.y);
+        ctx.restore();
+      }
+    }
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    global.conduitGame = new ConduitGame();
+  });
+})(window);
