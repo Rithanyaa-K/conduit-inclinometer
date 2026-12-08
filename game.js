@@ -1605,3 +1605,117 @@
         this.drawRotatingRelays(ctx);
         this.drawMovingPlatforms(ctx);
         this.drawSurges(ctx);
+        this.drawSwitchesAndRelays(ctx);
+        this.drawCheckpointsAndExit(ctx);
+        this.drawShadowHazard(ctx);
+        this.drawPlayerRig(ctx);
+      }
+
+      this.drawParticlesAndAlerts(ctx);
+      ctx.restore();
+    }
+
+    drawSubstationBackground(ctx) {
+      ctx.fillStyle = "#060b14";
+      ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+
+      // Subtle architectural substation grid
+      ctx.strokeStyle = "rgba(0, 240, 255, 0.055)";
+      ctx.lineWidth = 1;
+      const step = 40;
+      for (let x = 0; x <= CANVAS_W; x += step) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, CANVAS_H);
+        ctx.stroke();
+      }
+      for (let y = 0; y <= CANVAS_H; y += step) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(CANVAS_W, y);
+        ctx.stroke();
+      }
+
+      // Corner transformer coils decor
+      ctx.strokeStyle = "rgba(0, 240, 255, 0.1)";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(14, 14, CANVAS_W - 28, CANVAS_H - 28);
+    }
+
+    drawAnimatedMenuConduits(ctx) {
+      const t = this.globalTime;
+      const lines = [
+        [{ x: 0, y: 120 }, { x: 240, y: 120 }, { x: 350, y: 230 }, { x: 960, y: 230 }],
+        [{ x: 0, y: 450 }, { x: 310, y: 450 }, { x: 460, y: 340 }, { x: 960, y: 340 }],
+        [{ x: 140, y: 0 }, { x: 140, y: 300 }, { x: 320, y: 490 }, { x: 960, y: 490 }]
+      ];
+
+      lines.forEach((pts, idx) => {
+        ctx.save();
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.strokeStyle = idx === 1 ? "rgba(255, 183, 3, 0.18)" : "rgba(0, 240, 255, 0.2)";
+        ctx.lineWidth = 18;
+        ctx.beginPath();
+        pts.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+        ctx.stroke();
+
+        ctx.strokeStyle = idx === 1 ? "#ffb703" : "#00f0ff";
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([16, 22]);
+        ctx.lineDashOffset = -t * (55 + idx * 18);
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      for (const p of this.menuParticles) {
+        ctx.fillStyle = p.color;
+        ctx.globalAlpha = 0.65;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    drawLevelTrack(ctx) {
+      const isDual = !!this.level.dualConduit;
+
+      // First pass: dark trench casing
+      for (const seg of this.level.segments) {
+        ctx.save();
+        ctx.lineCap = "round";
+        ctx.strokeStyle = seg.type === "bridge" ? "#0d1f35" : "#10203a";
+        ctx.lineWidth = seg.width + 12;
+        ctx.beginPath();
+        ctx.moveTo(seg.x1, seg.y1);
+        ctx.lineTo(seg.x2, seg.y2);
+        ctx.stroke();
+
+        // Outer neon rail
+        ctx.strokeStyle =
+          seg.type === "bridge"
+            ? "rgba(0, 240, 255, 0.72)"
+            : seg.type === "alternate"
+            ? "rgba(255, 183, 3, 0.45)"
+            : "rgba(0, 240, 255, 0.35)";
+        ctx.lineWidth = seg.width;
+        ctx.stroke();
+
+        // Inner walkable bed
+        ctx.strokeStyle = "#081224";
+        ctx.lineWidth = seg.width - 7;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Second pass: glowing plasma conduits + slope chevrons
+      for (const seg of this.level.segments) {
+        const dx = seg.x2 - seg.x1;
+        const dy = seg.y2 - seg.y1;
+        const len = Math.hypot(dx, dy) || 1;
+        const nx = -dy / len;
+        const ny = dx / len;
+
+        if (isDual) {
+          this.drawConduitLine(ctx, seg.x1 + nx * 16, seg.y1 + ny * 16, seg.x2 + nx * 16, seg.y2 + ny * 16, "#00f0ff", seg.slopeDeg);
