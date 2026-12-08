@@ -342,3 +342,118 @@
       });
       this.dom.btnHudPause.addEventListener("click", () => {
         clickSound();
+        this.togglePause();
+      });
+
+      // Pause / Win / Lose / Victory overlays
+      document.getElementById("btnResume").addEventListener("click", () => {
+        clickSound();
+        this.togglePause();
+      });
+      document.getElementById("btnPauseRestart").addEventListener("click", () => {
+        clickSound();
+        this.startLevel(this.currentLevelIndex);
+      });
+      document.getElementById("btnPauseLevels").addEventListener("click", () => {
+        clickSound();
+        this.renderLevelSelect();
+        this.setState(STATES.LEVEL_SELECT);
+      });
+      document.getElementById("btnPauseMenu").addEventListener("click", () => {
+        clickSound();
+        this.setState(STATES.MENU);
+      });
+
+      document.getElementById("btnNextLevel").addEventListener("click", () => {
+        clickSound();
+        if (this.currentLevelIndex + 1 < this.levels.length) {
+          this.startLevel(this.currentLevelIndex + 1);
+        }
+      });
+      document.getElementById("btnWinReplay").addEventListener("click", () => {
+        clickSound();
+        this.startLevel(this.currentLevelIndex);
+      });
+      document.getElementById("btnWinMenu").addEventListener("click", () => {
+        clickSound();
+        this.setState(STATES.MENU);
+      });
+
+      document.getElementById("btnRetryLevel").addEventListener("click", () => {
+        clickSound();
+        this.startLevel(this.currentLevelIndex);
+      });
+      document.getElementById("btnLoseLevels").addEventListener("click", () => {
+        clickSound();
+        this.renderLevelSelect();
+        this.setState(STATES.LEVEL_SELECT);
+      });
+      document.getElementById("btnLoseMenu").addEventListener("click", () => {
+        clickSound();
+        this.setState(STATES.MENU);
+      });
+
+      document.getElementById("btnVictoryLevels").addEventListener("click", () => {
+        clickSound();
+        this.renderLevelSelect();
+        this.setState(STATES.LEVEL_SELECT);
+      });
+      document.getElementById("btnVictoryMenu").addEventListener("click", () => {
+        clickSound();
+        this.setState(STATES.MENU);
+      });
+
+      // Bottom HUD Mouse Controls
+      this.dom.gaugeCardA.addEventListener("click", () => {
+        if (this.level && this.level.dualConduit) {
+          this.activeLane = 0;
+          this.sound.playClick();
+          this.syncTrimSlider();
+        }
+      });
+      this.dom.gaugeCardB.addEventListener("click", () => {
+        if (this.level && this.level.dualConduit) {
+          this.activeLane = 1;
+          this.sound.playClick();
+          this.syncTrimSlider();
+        }
+      });
+
+      this.dom.trimSlider.addEventListener("input", (e) => {
+        if (this.state !== STATES.PLAYING) return;
+        const val = parseFloat(e.target.value) || 0;
+        this.loads[this.activeLane].trimAngle = clamp(val, -35, 35);
+        this.sound.playTiltTick();
+      });
+
+      const holdTilt = (dir) => {
+        this.tiltButtonHeld = dir;
+      };
+      const releaseTilt = () => {
+        this.tiltButtonHeld = 0;
+      };
+      this.dom.btnTiltLeft.addEventListener("mousedown", () => holdTilt(-1));
+      this.dom.btnTiltRight.addEventListener("mousedown", () => holdTilt(1));
+      this.dom.btnTiltLeft.addEventListener("touchstart", (e) => { e.preventDefault(); holdTilt(-1); });
+      this.dom.btnTiltRight.addEventListener("touchstart", (e) => { e.preventDefault(); holdTilt(1); });
+      window.addEventListener("mouseup", releaseTilt);
+      window.addEventListener("touchend", releaseTilt);
+
+      this.dom.btnCenterTrim.addEventListener("click", () => {
+        if (this.state !== STATES.PLAYING) return;
+        this.loads[this.activeLane].trimAngle = 0;
+        this.syncTrimSlider();
+        this.sound.playClick();
+      });
+      this.dom.btnSwitchLane.addEventListener("click", () => {
+        if (this.state === STATES.PLAYING) this.switchActiveLane();
+      });
+      this.dom.btnInteractRelay.addEventListener("click", () => {
+        if (this.state === STATES.PLAYING) this.handleRelayOrLaneAction();
+      });
+      this.dom.btnActivateSwitch.addEventListener("click", () => {
+        if (this.state === STATES.PLAYING) this.activateNearbySwitch();
+      });
+
+      // Canvas click: interact with nearby switches/relays or select lane
+      this.canvas.addEventListener("click", (e) => {
