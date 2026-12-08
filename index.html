@@ -60,3 +60,66 @@
         <canvas id="gameCanvas" width="960" height="580"></canvas>
 
         <!-- Floating Level Objective Banner (subtle top-center inside canvas) -->
+        <div id="levelBanner" class="level-banner hidden">
+          <span id="levelBannerTitle" class="banner-title"></span>
+          <span id="levelBannerSub" class="banner-sub"></span>
+        </div>
+
+        <!-- Contextual Action Prompt (e.g., [E] Activate Switch, [SPACE] Relay) -->
+        <div id="actionPrompt" class="action-prompt hidden"></div>
+
+        <!-- MAIN MENU OVERLAY -->
+        <section id="menuOverlay" class="overlay menu-overlay">
+          <div class="menu-card">
+            <div class="title-badge">SUBSTATION RELAY ARCADE â€¢ 10 LEVELS</div>
+            <h1 class="game-title">
+              <span class="title-conduit">CONDUIT</span>
+              <span class="title-inclinometer">INCLINOMETER</span>
+            </h1>
+            <p class="menu-tagline">
+              Balance plasma plumb-bobs across steep substation switchbacks, dodge timed voltage surges,
+              and outrun your 3-second trailing shadow.
+            </p>
+
+            <div class="menu-actions">
+              <button id="btnPlayGame" class="arcade-btn btn-play" type="button">
+                <span class="btn-icon">â–¶</span>
+                <span>PLAY GAME</span>
+                <span id="playContinueTag" class="btn-tag">LVL 1</span>
+              </button>
+              <button id="btnLevelSelect" class="arcade-btn" type="button">
+                <span class="btn-icon">âŠž</span>
+                <span>LEVEL SELECTION</span>
+                <span id="unlockedCountTag" class="btn-tag">1 / 10</span>
+              </button>
+              <button id="btnInstructions" class="arcade-btn" type="button">
+                <span class="btn-icon">?</span>
+                <span>INSTRUCTIONS</span>
+              </button>
+              <div class="menu-row-split">
+                <button id="btnMenuSound" class="arcade-btn compact" type="button">
+                  <span>ðŸ”Š SOUND: ON</span>
+                </button>
+                <button id="btnSettings" class="arcade-btn compact" type="button">
+                  <span>âš™ SETTINGS</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="menu-footer-note">
+              <span>Arrows / WS: Move</span> â€¢ <span>A / D: Balance</span> â€¢ <span>Space: Relay / Lane</span> â€¢ <span>E: Switch</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- LEVEL SELECTION OVERLAY -->
+        <section id="levelSelectOverlay" class="overlay modal-overlay hidden">
+          <div class="modal-card wide-modal">
+            <div class="modal-header">
+              <div>
+                <div class="modal-kicker">SUBSTATION GRID</div>
+                <h2>SELECT LEVEL (1â€“10)</h2>
+              </div>
+              <button id="btnCloseLevelSelect" class="close-btn" type="button">âœ• BACK</button>
+            </div>
+            <div id="levelGrid" class="level-grid"></div>
