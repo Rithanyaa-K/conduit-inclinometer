@@ -164,3 +164,45 @@
       exit: { x: 855, y: 130, label: "EXIT RELAY" },
       segments: [
         { x1: 90, y1: 460, x2: 255, y2: 460, width: 64, slopeDeg: 12, type: "normal" },
+        { x1: 255, y1: 460, x2: 550, y2: 350, width: 38, slopeDeg: 25, type: "bridge" },
+        { x1: 550, y1: 350, x2: 235, y2: 215, width: 38, slopeDeg: -26, type: "bridge" },
+        { x1: 235, y1: 215, x2: 655, y2: 130, width: 40, slopeDeg: 24, type: "bridge" },
+        { x1: 655, y1: 130, x2: 855, y2: 130, width: 64, slopeDeg: -12, type: "normal" }
+      ],
+      checkpoints: [
+        { x: 400, y: 405, radius: 26, moving: true, x1: 320, y1: 436, x2: 485, y2: 374, speed: 0.9 },
+        { x: 445, y: 172, radius: 26, moving: true, x1: 330, y1: 196, x2: 565, y2: 148, speed: 1.0 }
+      ],
+      surges: [
+        { id: "s5_1", x: 345, y: 240, w: 92, h: 78, cycle: 5.8, warn: 1.7, active: 1.3, offset: 0.5 }
+      ],
+      safeZones: [
+        { x: 255, y: 460, radius: 42 },
+        { x: 550, y: 350, radius: 45 },
+        { x: 235, y: 215, radius: 45 },
+        { x: 655, y: 130, radius: 42 }
+      ],
+      rotatingRelays: [],
+      movingPlatforms: [],
+      switches: [],
+      relays: []
+    },
+    {
+      id: 6,
+      name: "The Dual Conduit",
+      subtitle: "Balance two parallel conduit lanes with independent inclinations.",
+      hint: "Press [Q], [SPACE], [1/2], or click a gauge to switch between Lane A and Lane B while evading the 3s shadow!",
+      mechanics: ["Dual Conduit", "Lane Switching", "3s Shadow"],
+      dualConduit: true,
+      shadowEnabled: true,
+      shadowDelay: 3.0,
+      timeLimit: 130,
+      parTime: 60,
+      baseSpeed: 198,
+      start: { x: 100, y: 465 },
+      exit: { x: 850, y: 112, label: "DUAL EXIT" },
+      segments: [
+        { x1: 100, y1: 465, x2: 445, y2: 465, width: 82, slopeDeg: 18, slopeDegB: -12, type: "normal" },
+        { x1: 445, y1: 465, x2: 765, y2: 305, width: 82, slopeDeg: -24, slopeDegB: 20, type: "switchback" },
+        { x1: 765, y1: 305, x2: 320, y2: 185, width: 82, slopeDeg: 25, slopeDegB: -22, type: "switchback" },
+        { x1: 320, y1: 185, x2: 185, y2: 112, width: 82, slopeDeg: -16, slopeDegB: 24, type: "switchback" },
