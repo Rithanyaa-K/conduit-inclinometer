@@ -206,3 +206,45 @@
         { x1: 445, y1: 465, x2: 765, y2: 305, width: 82, slopeDeg: -24, slopeDegB: 20, type: "switchback" },
         { x1: 765, y1: 305, x2: 320, y2: 185, width: 82, slopeDeg: 25, slopeDegB: -22, type: "switchback" },
         { x1: 320, y1: 185, x2: 185, y2: 112, width: 82, slopeDeg: -16, slopeDegB: 24, type: "switchback" },
+        { x1: 185, y1: 112, x2: 850, y2: 112, width: 82, slopeDeg: 14, slopeDegB: -20, type: "normal" }
+      ],
+      checkpoints: [
+        { x: 445, y: 465, radius: 28, moving: false },
+        { x: 320, y: 185, radius: 28, moving: false },
+        { x: 185, y: 112, radius: 28, moving: false }
+      ],
+      surges: [],
+      safeZones: [
+        { x: 765, y: 305, radius: 48 },
+        { x: 540, y: 112, radius: 46 }
+      ],
+      rotatingRelays: [],
+      movingPlatforms: [],
+      switches: [],
+      relays: []
+    },
+    {
+      id: 7,
+      name: "The Rotating Relay",
+      subtitle: "Cross oscillating rotary turntables and moving relay platforms.",
+      hint: "Rotating relays continuously shift inclination! Use [E] at the switch to lock Relay 2 flat briefly.",
+      mechanics: ["Rotating Relays", "Moving Platforms", "Surges"],
+      dualConduit: false,
+      shadowEnabled: false,
+      shadowDelay: 3.0,
+      timeLimit: 135,
+      parTime: 65,
+      baseSpeed: 198,
+      start: { x: 90, y: 465 },
+      exit: { x: 115, y: 135, label: "EXIT RELAY" },
+      segments: [
+        { x1: 90, y1: 465, x2: 265, y2: 465, width: 62, slopeDeg: 14, type: "normal" },
+        { x1: 470, y1: 385, x2: 550, y2: 350, width: 62, slopeDeg: -16, type: "normal" },
+        { x1: 775, y1: 235, x2: 700, y2: 195, width: 60, slopeDeg: 18, type: "normal" },
+        { x1: 520, y1: 135, x2: 115, y2: 135, width: 58, slopeDeg: -24, type: "switchback" }
+      ],
+      rotatingRelays: [
+        { id: "rr7_1", x: 368, y: 425, radius: 88, maxSlope: 28, speed: 0.95, phase: 0 },
+        { id: "rr7_2", x: 610, y: 165, radius: 88, maxSlope: 30, speed: 1.15, phase: 1.4 }
+      ],
+      movingPlatforms: [
