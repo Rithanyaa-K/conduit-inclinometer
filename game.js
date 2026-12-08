@@ -1834,3 +1834,118 @@
       for (const mp of this.movingPlatforms) {
         // Guide rail
         ctx.save();
+        ctx.strokeStyle = "rgba(0, 240, 255, 0.28)";
+        ctx.lineWidth = 4;
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        ctx.moveTo(mp.x1, mp.y1);
+        ctx.lineTo(mp.x2, mp.y2);
+        ctx.stroke();
+        ctx.restore();
+
+        // Shuttle deck
+        ctx.save();
+        ctx.fillStyle = "#102746";
+        ctx.strokeStyle = "#00f0ff";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.roundRect(mp.x - mp.w * 0.5, mp.y - mp.h * 0.5, mp.w, mp.h, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.font = "bold 9px Consolas, monospace";
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#00f0ff";
+        ctx.fillText("RELAY DECK", mp.x, mp.y + 3);
+        ctx.restore();
+      }
+    }
+
+    drawSurges(ctx) {
+      for (const s of this.surges) {
+        ctx.save();
+        if (s.state === "SUPPRESSED") {
+          ctx.fillStyle = "rgba(0, 245, 155, 0.08)";
+          ctx.strokeStyle = "rgba(0, 245, 155, 0.45)";
+          ctx.setLineDash([5, 5]);
+          ctx.strokeRect(s.x, s.y, s.w, s.h);
+          ctx.fillRect(s.x, s.y, s.w, s.h);
+          ctx.fillStyle = "#00f59b";
+          ctx.font = "bold 10px Consolas, monospace";
+          ctx.textAlign = "center";
+          ctx.fillText(`SAFE ${s.suppressedTimer.toFixed(1)}s`, s.x + s.w / 2, s.y - 5);
+        } else if (s.state === "SAFE") {
+          ctx.strokeStyle = "rgba(0, 240, 255, 0.25)";
+          ctx.setLineDash([4, 6]);
+          ctx.strokeRect(s.x, s.y, s.w, s.h);
+        } else if (s.state === "WARN") {
+          const pulse = 0.22 + 0.18 * Math.sin(this.globalTime * 18);
+          ctx.fillStyle = `rgba(255, 183, 3, ${pulse})`;
+          ctx.strokeStyle = "#ffb703";
+          ctx.lineWidth = 2;
+          ctx.fillRect(s.x, s.y, s.w, s.h);
+          ctx.strokeRect(s.x, s.y, s.w, s.h);
+          ctx.fillStyle = "#ffb703";
+          ctx.font = "bold 10px Consolas, monospace";
+          ctx.textAlign = "center";
+          ctx.fillText("âš¡ SURGE WARN", s.x + s.w / 2, s.y - 5);
+        } else if (s.state === "ACTIVE") {
+          ctx.fillStyle = "rgba(255, 51, 102, 0.34)";
+          ctx.strokeStyle = "#ff3366";
+          ctx.lineWidth = 2.5;
+          ctx.fillRect(s.x, s.y, s.w, s.h);
+          ctx.strokeRect(s.x, s.y, s.w, s.h);
+
+          // Procedural jagged lightning arcs
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 2;
+          for (let a = 0; a < 3; a++) {
+            ctx.beginPath();
+            const startY = s.y + 12 + a * ((s.h - 24) / 2);
+            ctx.moveTo(s.x + 4, startY);
+            for (let step = 1; step <= 5; step++) {
+              const lx = s.x + (s.w * step) / 5;
+              const ly = startY + (Math.random() - 0.5) * 18;
+              ctx.lineTo(lx, ly);
+            }
+            ctx.stroke();
+          }
+
+          ctx.fillStyle = "#ff85a3";
+          ctx.font = "bold 10px Consolas, monospace";
+          ctx.textAlign = "center";
+          ctx.fillText("âš¡ HIGH VOLTAGE", s.x + s.w / 2, s.y - 5);
+        }
+        ctx.restore();
+      }
+    }
+
+    drawSwitchesAndRelays(ctx) {
+      for (const sw of this.switches) {
+        const ready = sw.cooldown <= 0;
+        ctx.save();
+        ctx.fillStyle = ready ? "rgba(255, 183, 3, 0.22)" : "rgba(0, 245, 155, 0.2)";
+        ctx.strokeStyle = ready ? "#ffb703" : "#00f59b";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.rect(sw.x - 13, sw.y - 13, 26, 26);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#fff";
+        ctx.font = "bold 11px Consolas, monospace";
+        ctx.textAlign = "center";
+        ctx.fillText("E", sw.x, sw.y + 4);
+        ctx.restore();
+      }
+
+      for (const rel of this.relays) {
+        const ready = rel.cooldown <= 0;
+        ctx.save();
+        ctx.fillStyle = ready ? "rgba(0, 240, 255, 0.22)" : "rgba(0, 245, 155, 0.2)";
+        ctx.strokeStyle = ready ? "#00f0ff" : "#00f59b";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(rel.x, rel.y, 15, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#fff";
