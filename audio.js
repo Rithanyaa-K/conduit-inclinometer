@@ -52,3 +52,57 @@
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (slideTo !== null) {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(25, slideTo), now + duration);
+      }
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(volume, now + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    playClick() {
+      this.playTone(620, 0.06, "triangle", 0.08, 880);
+    }
+
+    playTiltTick() {
+      const t = performance.now();
+      if (t - this.lastTiltTick < 85) return;
+      this.lastTiltTick = t;
+      this.playTone(340, 0.035, "sine", 0.035, 390);
+    }
+
+    playBalanceWarn() {
+      const t = performance.now();
+      if (t - this.lastWarnTime < 420) return;
+      this.lastWarnTime = t;
+      this.playTone(760, 0.11, "sawtooth", 0.06, 540);
+    }
+
+    playTipOver() {
+      this.playTone(320, 0.35, "sawtooth", 0.14, 72);
+      this.playTone(190, 0.4, "square", 0.09, 55, 0.06);
+    }
+
+    playCheckpoint() {
+      this.playTone(523.25, 0.12, "triangle", 0.11);
+      this.playTone(659.25, 0.14, "triangle", 0.11, null, 0.08);
+      this.playTone(783.99, 0.22, "sine", 0.12, null, 0.16);
+    }
+
+    playSwitch() {
+      this.playTone(440, 0.09, "square", 0.09, 660);
+      this.playTone(880, 0.14, "triangle", 0.09, null, 0.07);
+    }
+
+    playSurgeWarn() {
+      this.playTone(940, 0.08, "sine", 0.05, 860);
+    }
+
+    playSurgeZap() {
+      this.playTone(210, 0.18, "sawtooth", 0.11, 95);
+      this.playTone(1180, 0.1, "square", 0.06, 320, 0.02);
