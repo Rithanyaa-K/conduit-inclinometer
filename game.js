@@ -457,3 +457,117 @@
 
       // Canvas click: interact with nearby switches/relays or select lane
       this.canvas.addEventListener("click", (e) => {
+        if (this.state !== STATES.PLAYING) return;
+        const rect = this.canvas.getBoundingClientRect();
+        const cx = ((e.clientX - rect.left) / rect.width) * CANVAS_W;
+        const cy = ((e.clientY - rect.top) / rect.height) * CANVAS_H;
+
+        for (const sw of this.switches) {
+          if (dist(cx, cy, sw.x, sw.y) < 38 && dist(this.player.x, this.player.y, sw.x, sw.y) < 75) {
+            this.triggerSwitch(sw);
+            return;
+          }
+        }
+        for (const rel of this.relays) {
+          if (dist(cx, cy, rel.x, rel.y) < 38 && dist(this.player.x, this.player.y, rel.x, rel.y) < 75) {
+            this.triggerRelay(rel);
+            return;
+          }
+        }
+      });
+
+      // Keyboard input
+      window.addEventListener("keydown", (e) => {
+        const code = e.code;
+        if (
+          ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(code) &&
+          this.state === STATES.PLAYING
+        ) {
+          e.preventDefault();
+        }
+
+        if (code === "KeyP" && (this.state === STATES.PLAYING || this.state === STATES.PAUSED)) {
+          this.togglePause();
+          return;
+        }
+        if (code === "KeyR" && (this.state === STATES.PLAYING || this.state === STATES.PAUSED || this.state === STATES.GAME_OVER)) {
+          this.startLevel(this.currentLevelIndex);
+          return;
+        }
+        if (code === "KeyM") {
+          this.toggleSound();
+          return;
+        }
+
+        if (this.state === STATES.PLAYING) {
+          if (code === "KeyE" && !e.repeat) {
+            this.activateNearbySwitch();
+          } else if (code === "Space" && !e.repeat) {
+            this.handleRelayOrLaneAction();
+          } else if ((code === "KeyQ" || code === "Tab") && !e.repeat) {
+            if (code === "Tab") e.preventDefault();
+            this.switchActiveLane();
+          } else if (code === "Digit1" && this.level && this.level.dualConduit) {
+            this.activeLane = 0;
+            this.syncTrimSlider();
+            this.sound.playClick();
+          } else if (code === "Digit2" && this.level && this.level.dualConduit) {
+            this.activeLane = 1;
+            this.syncTrimSlider();
+            this.sound.playClick();
+          }
+        }
+
+        this.keys.add(code);
+      });
+
+      window.addEventListener("keyup", (e) => {
+        this.keys.delete(e.code);
+      });
+
+      window.addEventListener("blur", () => {
+        this.keys.clear();
+        this.tiltButtonHeld = 0;
+      });
+    }
+
+    toggleSound() {
+      this.saveData.settings.sound = !this.saveData.settings.sound;
+      this.applySettingsToAudio();
+      this.persistSaveData();
+      this.refreshMenuUI();
+      this.updateSoundButtons();
+    }
+
+    updateSoundButtons() {
+      const on = this.saveData.settings.sound;
+      this.dom.btnMenuSound.querySelector("span").textContent = on ? "ðŸ”Š SOUND: ON" : "ðŸ”‡ SOUND: OFF";
+      this.dom.btnHudSound.textContent = on ? "ðŸ”Š SOUND" : "ðŸ”‡ MUTED";
+    }
+
+    refreshMenuUI() {
+      const unlocked = Math.min(this.saveData.unlockedLevel, this.levels.length);
+      this.dom.playContinueTag.textContent = `LVL ${unlocked}`;
+      this.dom.unlockedCountTag.textContent = `${unlocked} / ${this.levels.length}`;
+      this.updateSoundButtons();
+    }
+
+    refreshSettingsUI() {
+      const s = this.saveData.settings;
+      this.dom.btnSettingSound.textContent = s.sound ? "ON" : "OFF";
+      this.dom.btnSettingSound.classList.toggle("off", !s.sound);
+      this.dom.btnSettingMusic.textContent = s.music ? "ON" : "OFF";
+      this.dom.btnSettingMusic.classList.toggle("off", !s.music);
+      this.dom.btnSettingControls.textContent =
+        s.controls === "arrows" ? "ARROWS MOVE / A-D TILT" : "WASD MOVE / ARROWS TILT";
+      this.dom.btnSettingLives.textContent = s.cores === 3 ? "3 CORES" : "1 CORE";
+    }
+
+    renderLevelSelect() {
+      this.dom.levelGrid.innerHTML = "";
+      this.levels.forEach((lvl, idx) => {
+        const isUnlocked = lvl.id <= this.saveData.unlockedLevel;
+        const record = this.saveData.completed[lvl.id];
+
+        const card = document.createElement("button");
+        card.type = "button";
